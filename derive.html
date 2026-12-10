@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#071213">
-  <meta name="description" content="DÉRIVE V4 : hangar 3D, base orbitale, expéditions Terran, Zerg et Protoss, arsenal, inventaire et commerce.">
-  <title>DÉRIVE — Secteur Koprulu · V4</title>
+  <meta name="description" content="DÉRIVE V5 : base orbitale et flotte en 3D, 44 équipements, expéditions Terran, Zerg et Protoss, inventaire et commerce.">
+  <title>DÉRIVE — Bastion orbital · V5</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071213'/%3E%3Cpath d='M32 9 39 25 55 32 39 39 32 55 25 39 9 32 25 25Z' fill='%23c9ff83'/%3E%3C/svg%3E">
   <style>
 :root{color-scheme:dark;--ink:#071213;--paper:#f0f3e8;--muted:#a3b6af;--mint:#c9ff83;--aqua:#63dbc3;--line:rgba(208,239,222,.17);--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:"Helvetica Neue",Arial,sans-serif;font-family:var(--sans);font-size:16px;background:var(--ink);color:var(--paper)}
@@ -1054,6 +1054,94 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
 }
 @media(prefers-reduced-motion:reduce){.hangar-nav button{transition:none}}
 
+/* V5 — orbital construction, four visible bays and a keyboard-accessible inspector. */
+.scene-label-layer{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.scene-label-layer[hidden],.scene-inspector[hidden],#departure-panel[hidden]{display:none!important}
+.scene-target-label{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:auto;max-width:158px;min-height:36px;padding:6px 9px;border:1px solid #6c849b99;border-radius:4px;background:#0a1a28e8;color:#d9e8f4;box-shadow:0 3px 15px #0007;text-align:center;line-height:1.2}
+.scene-target-label:after{content:'';position:absolute;top:100%;left:50%;height:12px;width:1px;background:#98b8d5aa}
+.scene-target-label strong{font:500 11px var(--mono)}
+.scene-target-label small{font-size:9px;color:#a6c1d5}
+.scene-target-label[data-status="locked"],.scene-target-label[data-status="foundation"]{border-style:dashed;border-color:#7893aa9e}
+.scene-target-label[data-status="active"],.scene-target-label[data-status="max"]{border-color:#b8d58d;color:#dcf7bc}
+.scene-target-label[data-status="available"]{border-color:var(--dock-gold)}
+.scene-target-label:hover,.scene-target-label.selected{background:#263c4df5;border-color:#f5d894;box-shadow:0 0 0 2px #e8c98033,0 3px 15px #0008}
+.scene-view-switch{position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:4px;border:1px solid #5b778a80;border-radius:6px;background:#0b1c2bea;pointer-events:auto;max-width:100%;width:max-content}
+.scene-view-switch button{padding:9px 12px;border:1px solid transparent;border-radius:3px;white-space:nowrap;font-size:12px;color:#aabfce;background:transparent;min-height:35px}
+.scene-view-switch button[aria-pressed="true"]{background:#294253;color:#f2d89e;border-color:#70827d}
+.scene-view-switch button:hover{color:white;background:#2c4458}
+.hangar-nav [data-scene-nav][aria-pressed="true"]{border-left:3px solid var(--dock-gold);background:linear-gradient(105deg,#283b48f0,#12222dcc)}
+.hangar-home .hangar-camera-controls{top:52px;bottom:auto}
+.hangar-home[data-scene-view="base"] .hangar-ship-caption{display:none}
+.hangar-home[data-scene-view="hangar"] .hangar-ship-caption{bottom:86px}
+.hangar-loadout{flex-wrap:wrap}
+.hangar-loadout button{max-width:calc(50% - 3px);font-size:11px}
+.hangar-loadout button:last-child{max-width:100%;color:#e5d8aa}
+.scene-browser{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:350px;padding:10px 12px;background:#071626e8;border:1px solid #365364;border-radius:5px;pointer-events:auto;box-shadow:0 6px 18px #0003}
+.scene-browser>label{display:block;font:10px var(--mono);letter-spacing:.6px;text-transform:uppercase;color:#b9ccdb;margin-bottom:6px}
+.scene-browser select{display:block;width:100%;min-height:34px;padding:7px 29px 7px 10px;border:1px solid #587082;border-radius:3px;background:#162c3c;color:#edf2f6;font-size:13px}
+.scene-browser>p{margin:7px 0 0;color:#9eb8ca;font-size:11px;line-height:1.4}
+.scene-inspector{grid-column:3;grid-row:1;align-self:center;max-height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#50687b transparent;min-width:0;padding:20px;border:1px solid #6c7d80;border-radius:8px;background:linear-gradient(145deg,#173042f7,#081522f5);box-shadow:0 12px 40px #0005;pointer-events:auto}
+.scene-inspector-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:-5px 0 10px;color:var(--dock-gold);font:10px var(--mono);letter-spacing:.6px}
+.scene-inspector-top .icon-button{width:29px;height:29px;padding:6px;flex-shrink:0}
+.scene-wallet{font:11px var(--mono);color:#bacddd;line-height:1.6;border-bottom:1px solid #365364;padding:0 0 12px;margin-bottom:15px}
+.scene-state{display:inline-block;font:10px var(--mono);line-height:1.4;color:#aec6d7;border:1px solid #4d697c;border-radius:3px;padding:4px 6px;margin-bottom:10px}
+.scene-state[data-status="active"],.scene-state[data-status="max"]{color:#d8f4b9;border-color:#75885c}
+.scene-state[data-status="locked"]{color:#e2bf9b;border-color:#a47b5680}
+.scene-inspector h2{margin:0 0 12px;color:#eff4f7;font-size:27px;font-weight:550;letter-spacing:-.7px;line-height:1.1}
+.scene-inspector>p{font-size:13px;line-height:1.55;color:#b8cbd8;margin:0 0 13px}
+.scene-inspector-stats{padding:11px 12px;background:#2344597d;border-left:2px solid #9abed4;font:12px var(--mono);line-height:1.6;color:#dae9f5;margin-bottom:12px}
+.scene-inspector .scene-next-effect{font-size:12px;color:#abc4d4}
+.scene-inspector .command-price{color:#edd89e;font:12px var(--mono);line-height:1.6;margin:13px 0}
+.scene-inspector>.command-action{width:100%}
+.scene-inspector-actions{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
+.scene-inspector-actions .small-button{padding:8px;min-height:33px;font-size:12px;color:#bcd3e2;border-color:#526c7c;background:#152f42}
+.scene-return-button{width:100%;font-size:12px;margin-top:13px;min-height:32px;background:transparent;border:0;color:#d4c394;text-align:center}
+.scene-inspector #scene-notice{margin:10px 0 0;font-size:11px;color:#c7e4f6;line-height:1.4}
+.scene-inspector #scene-notice:empty{display:none}
+.module-slot-summary{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px;background:#17283c;border:1px solid #465977;border-radius:5px;margin-bottom:20px}
+.module-slot-summary>div{display:flex;flex-direction:column;gap:7px;min-width:0}
+.module-slot-summary span{font:10px var(--mono);letter-spacing:1px;color:#b2bede}
+.module-slot-summary strong{font-size:16px;font-weight:500;color:#e3daf4}
+.module-slot-summary button{flex-shrink:0;font-size:12px}
+@media(min-width:1450px){.scene-inspector{padding:25px}.scene-inspector h2{font-size:31px}}
+@media(max-width:1100px){.scene-inspector{padding:16px}.scene-inspector h2{font-size:24px}.scene-view-switch button{font-size:11px;padding:8px}.hangar-home[data-scene-view="hangar"] .hangar-ship-caption{bottom:97px}.hangar-loadout{flex-direction:row}.hangar-loadout button{font-size:10px;padding:6px}.scene-browser{padding:9px}.scene-browser>p{font-size:10px}.scene-target-label{max-width:132px;padding:5px 7px}.scene-target-label strong{font-size:10px}}
+@media(max-height:740px) and (min-width:761px){.scene-inspector{padding:15px}.scene-inspector>p{font-size:12px;margin-bottom:9px}.scene-inspector h2{font-size:23px;margin-bottom:10px}.scene-wallet{margin-bottom:10px;padding-bottom:9px}.scene-inspector-stats{font-size:11px;padding:9px;margin-bottom:9px}.scene-inspector .command-price{margin:9px 0}.scene-inspector-actions{gap:5px}.scene-inspector-actions .small-button{min-height:30px;font-size:11px;padding:7px}.scene-return-button{margin-top:7px}.scene-browser>p{display:none}.hangar-home[data-scene-view="hangar"] .hangar-ship-caption{bottom:77px}.hangar-home .hangar-camera-controls{top:48px}.scene-view-switch button{min-height:31px}}
+@media(max-width:760px) and (orientation:portrait){
+ .hangar-left>.eyebrow{display:none}.hangar-left h1{font-size:26px;margin:0 0 9px}.hangar-nav button{min-height:49px}.hangar-secondary{max-width:220px}.hangar-secondary .small-button{min-height:26px;padding:5px 7px}
+ .scene-view-switch{top:122px;left:0;transform:none;max-width:100%;padding:3px}.scene-view-switch button{font-size:11px;min-height:31px;padding:6px 10px}
+ .hangar-home .hangar-camera-controls{top:166px;bottom:auto;left:auto;right:0;transform:none;gap:3px;padding:3px}.hangar-home .hangar-camera-controls button{min-width:27px;height:28px}
+ .hangar-home .hangar-ship-caption{display:none}
+ .scene-browser{bottom:232px;left:0;transform:none;max-width:none;padding:7px 9px;background:#071626d9;display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:7px}.scene-browser>label{margin:0;font-size:9px;line-height:1.4}.scene-browser select{font-size:12px;min-height:32px;padding:6px 24px 6px 8px}.scene-browser>p{display:none}
+ .scene-target-label{max-width:115px;padding:4px 6px;min-height:31px}.scene-target-label strong{font-size:9px}.scene-target-label small{font-size:8px}
+ .scene-inspector{position:absolute;left:0;right:0;bottom:0;max-height:220px;padding:13px 15px;display:grid;grid-template-columns:minmax(0,1fr) 145px;gap:7px 12px;border-radius:6px;align-self:auto}
+ .scene-inspector-top{grid-column:1/-1;margin:-2px 0 0;min-height:24px}.scene-inspector-top .icon-button{height:24px;width:24px;padding:4px}.scene-wallet{grid-column:1/-1;font-size:10px;padding-bottom:7px;margin:0}.scene-state{grid-column:1;grid-row:3;align-self:start;margin:0;font-size:9px;width:fit-content}.scene-inspector h2{grid-column:1;grid-row:4;font-size:21px;margin:0}.scene-inspector #scene-inspector-description{grid-column:1/-1;font-size:12px;margin:0}.scene-inspector-stats{grid-column:1/-1;font-size:11px;padding:8px;margin:0}.scene-inspector .scene-next-effect{grid-column:1/-1;font-size:11px;margin:0}.scene-inspector .command-price{grid-column:1/-1;margin:0;font-size:11px}.scene-inspector>.command-action{grid-column:2;grid-row:3/5;min-height:43px;align-self:center;font-size:12px;padding:9px 6px}.scene-inspector-actions{grid-column:1/-1;grid-template-columns:1fr 1fr;margin:0}.scene-inspector-actions .small-button{font-size:11px;min-height:30px;padding:7px 5px}.scene-return-button{grid-column:1/-1;margin:0;min-height:27px;font-size:11px}.scene-inspector #scene-notice{grid-column:1/-1;margin:0}
+ .module-slot-summary{gap:10px;padding:12px;align-items:flex-start}.module-slot-summary strong{font-size:14px}.module-slot-summary button{font-size:11px;max-width:130px;padding:8px}
+}
+@media(max-width:760px) and (max-height:700px) and (orientation:portrait){.scene-inspector{max-height:195px}.scene-browser{bottom:204px}.scene-view-switch{top:113px}.hangar-home .hangar-camera-controls{top:155px}.scene-view-switch button{min-height:28px}.scene-inspector h2{font-size:19px}}
+@media(max-width:760px) and (max-height:640px) and (orientation:portrait){.hangar-left h1{display:none}.scene-view-switch{top:78px}.hangar-home .hangar-camera-controls{top:119px}.scene-browser{bottom:202px}.scene-target-label{max-width:98px}.scene-target-label small{display:none}}
+@media(max-height:540px) and (orientation:landscape){
+ .scene-view-switch{top:0;padding:2px;gap:1px}.scene-view-switch button{font-size:9px;padding:5px 6px;min-height:26px}.hangar-home .hangar-camera-controls{top:37px;bottom:auto;left:50%;right:auto;transform:translateX(-50%)}
+ .hangar-home .hangar-ship-caption{display:none}.scene-browser{bottom:0;padding:6px;max-width:100%}.scene-browser>label{font-size:8px;margin-bottom:4px;line-height:1.4}.scene-browser select{font-size:10px;min-height:28px;padding:5px 18px 5px 5px}.scene-browser>p{display:none}
+ .scene-inspector{position:static;align-self:stretch;max-height:100%;display:block;padding:11px;grid-column:3}.scene-inspector-top{font-size:8px;letter-spacing:.2px;margin:-2px 0 5px}.scene-wallet{font-size:9px;padding-bottom:6px;margin-bottom:8px}.scene-inspector h2{font-size:19px;margin-bottom:8px}.scene-inspector>p{font-size:11px;line-height:1.4;margin-bottom:9px}.scene-inspector .scene-next-effect{font-size:10px}.scene-state{font-size:8px;padding:3px 5px;margin-bottom:8px}.scene-inspector-stats{font-size:10px;line-height:1.5;padding:7px;margin-bottom:8px}.scene-inspector .command-price{font-size:10px;margin:7px 0}.scene-inspector>.command-action{font-size:11px;min-height:33px;padding:7px}.scene-inspector-actions .small-button{font-size:10px;min-height:29px;padding:6px}.scene-return-button{font-size:10px;margin-top:6px;min-height:27px}.scene-target-label{max-width:108px;padding:4px 5px;min-height:28px}.scene-target-label strong{font-size:8px}.scene-target-label small{font-size:7px}
+}
+@media(max-width:620px) and (max-height:540px) and (orientation:landscape){.scene-view-switch{width:100%;display:grid;grid-template-columns:1fr}.scene-view-switch button{min-height:23px;font-size:9px;padding:3px 4px}.hangar-home .hangar-camera-controls{top:57px}.hangar-home .hangar-camera-controls button{min-width:19px;height:23px;font-size:10px}.scene-target-label{max-width:88px}.scene-target-label small{display:none}}
+/* Keep the four docking bays unobstructed; active loadout lives with navigation. */
+.hangar-left .hangar-ship-caption{position:static;margin-top:16px;padding:13px 10px 10px;border:1px solid #3c5264;border-radius:4px;background:#0d2032de;text-align:left}
+.hangar-left .hangar-ship-caption>span{font-size:8px;letter-spacing:.8px}
+.hangar-left .hangar-ship-caption h2{font-size:20px;margin:6px 0}
+.hangar-left .hangar-ship-caption>p{font-size:10px;margin-bottom:8px;line-height:1.55}
+.hangar-left .hangar-loadout{display:grid;grid-template-columns:1fr;gap:4px}
+.hangar-left .hangar-loadout button{max-width:100%;width:100%;font-size:10px;padding:6px 8px;min-height:29px}
+@media(max-width:760px){.hangar-home .hangar-left .hangar-ship-caption{display:none}}
+@media(max-height:540px) and (orientation:landscape){.hangar-home .hangar-left .hangar-ship-caption{display:none}}
+/* Reserve a clear band above the models on portrait screens. */
+@media(max-width:760px) and (orientation:portrait){.hangar-left h1{display:none}.scene-view-switch{top:87px}.hangar-home .hangar-camera-controls{top:131px}}
+@media(max-width:760px) and (max-height:700px) and (orientation:portrait){.scene-view-switch{top:78px}.hangar-home .hangar-camera-controls{top:119px}}
+/* On very short screens, the Base/Fleet navigation already switches the views;
+   leave the center to the 3D models. Drag, wheel, +/- and Home remain available. */
+@media(max-width:760px) and (max-height:640px) and (orientation:portrait){.scene-view-switch,.hangar-home .hangar-camera-controls{display:none}}
+@media(max-height:540px) and (orientation:landscape){.scene-view-switch,.hangar-home .hangar-camera-controls{display:none}}
+
   </style>
 </head>
 <body data-mode="menu">
@@ -1080,7 +1168,9 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
   </svg>
 
   <canvas id="universe" aria-label="Combat spatial. Flèches ou ZQSD pour piloter, Espace pour esquiver, E pour Nova, R pour Égide, F pour Surcharge." tabindex="-1"></canvas>
-  <canvas id="hangar-universe" class="hangar-canvas" aria-label="Ton vaisseau entreposé dans le hangar en trois dimensions. Glisse pour tourner autour et utilise la molette pour zoomer." tabindex="0"></canvas>
+  <canvas id="hangar-universe" class="hangar-canvas" aria-label="Base orbitale en trois dimensions. Clique sur un bâtiment pour l’inspecter, glisse pour tourner et utilise la molette pour zoomer. Les sélecteurs de la scène sont aussi accessibles au clavier." tabindex="0"></canvas>
+  <div id="scene-label-layer" class="scene-label-layer" aria-label="Éléments de la scène 3D"></div>
+  <p id="scene-announcement" class="sr-only" role="status" aria-live="polite"></p>
   <div class="vignette" aria-hidden="true"></div>
   <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
@@ -1100,32 +1190,34 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
   </header>
 
   <main>
-    <section class="hangar-home" id="intro" aria-labelledby="game-title">
+    <section class="hangar-home" id="intro" aria-labelledby="game-title" data-scene-view="base">
       <aside class="hangar-left">
-        <div class="eyebrow">SECTEUR KOPRULU · VERSION 04</div>
-        <h1 id="game-title">Le hangar.</h1>
-        <p class="hangar-home-copy">Réarme. Explore. Reviens plus fort.</p>
+        <div class="eyebrow">SECTEUR KOPRULU · VERSION 05</div>
+        <h1 id="game-title">La base.</h1>
+        <p class="hangar-home-copy">Construis ton bastion. Prépare ta flotte.</p>
         <div class="base-readiness"><span>BASTION ORBITAL</span><strong id="base-level-summary">Base · 0 / 15</strong><div><i id="base-level-fill"></i></div></div>
         <nav class="hangar-nav" aria-label="Services de la base">
           <button data-command-open="missions"><svg aria-hidden="true"><use href="#i-target"/></svg><span>Expéditions<small id="mission-count-summary">15 nouveaux boss</small></span></button>
-          <button data-command-open="inventory"><svg aria-hidden="true"><use href="#i-shield"/></svg><span>Inventaire<small>Armes et armures</small></span></button>
+          <button data-command-open="inventory"><svg aria-hidden="true"><use href="#i-shield"/></svg><span>Inventaire<small>Armes, armures et auxiliaires</small></span></button>
           <button data-command-open="market"><svg aria-hidden="true"><use href="#i-shop"/></svg><span>Marché<small>Achat, vente et échanges</small></span></button>
-          <button data-command-open="base"><svg aria-hidden="true"><use href="#i-cadence"/></svg><span>Ma base<small>Construire et améliorer</small></span></button>
-          <button data-command-open="fleet"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Ma flotte<small>Vaisseaux d’expédition</small></span></button>
+          <button data-command-open="base" data-scene-nav="base"><svg aria-hidden="true"><use href="#i-cadence"/></svg><span>Ma base<small>Inspecter les installations 3D</small></span></button>
+          <button data-command-open="fleet" data-scene-nav="hangar"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Ma flotte<small>Explorer les quatre baies 3D</small></span></button>
         </nav>
         <div class="hangar-secondary"><button class="small-button" id="shop-open-button">Modules & skills</button><button class="small-button" id="menu-skins-button">Skins</button></div>
+        <div class="hangar-ship-caption"><span id="hangar-ship-faction">VAISSEAU ACTIF</span><h2 id="hangar-ship-name">Éclaireur</h2><p id="hangar-ship-stats">Coque prête. Réacteurs en veille.</p><div class="hangar-loadout"><button data-command-open="inventory" data-gear-filter="weapon"><svg aria-hidden="true"><use href="#i-target"/></svg><span id="hangar-weapon-name">Canon à impulsion</span></button><button data-command-open="inventory" data-gear-filter="armor"><svg aria-hidden="true"><use href="#i-shield"/></svg><span id="hangar-armor-name">Coque de vol</span></button><button data-command-open="inventory" data-gear-filter="module"><svg aria-hidden="true"><use href="#i-bolt"/></svg><span id="hangar-module-name">Auxiliaire libre</span></button></div></div>
       </aside>
       <div class="hangar-stage">
-        <div class="hangar-camera-controls" role="group" aria-label="Caméra du hangar">
+        <div class="scene-view-switch" role="group" aria-label="Vue de la base"><button data-scene-view="base" aria-pressed="true">Base orbitale</button><button data-scene-view="hangar" aria-pressed="false">Hangar · 4 baies</button></div>
+        <div class="hangar-camera-controls" role="group" aria-label="Caméra de la scène 3D">
           <button id="hangar-left-button" title="Tourner à gauche" aria-label="Tourner la caméra à gauche">↶</button>
           <button id="hangar-right-button" title="Tourner à droite" aria-label="Tourner la caméra à droite">↷</button>
           <button id="hangar-zoom-in" title="Rapprocher" aria-label="Rapprocher la caméra">+</button>
           <button id="hangar-zoom-out" title="Éloigner" aria-label="Éloigner la caméra">−</button>
-          <button id="hangar-reset-button" title="Vue initiale" aria-label="Rétablir la vue du hangar">Vue</button>
+          <button id="hangar-reset-button" title="Vue initiale" aria-label="Rétablir la vue d’ensemble">Vue</button>
         </div>
-        <div class="hangar-ship-caption"><span id="hangar-ship-faction">VAISSEAU D’EXPÉDITION</span><h2 id="hangar-ship-name">Éclaireur</h2><p id="hangar-ship-stats">Coque prête. Réacteurs en veille.</p><div class="hangar-loadout"><button data-command-open="inventory"><svg aria-hidden="true"><use href="#i-target"/></svg><span id="hangar-weapon-name">Canon à impulsion</span></button><button data-command-open="inventory"><svg aria-hidden="true"><use href="#i-shield"/></svg><span id="hangar-armor-name">Coque de vol</span></button></div></div>
+        <div class="scene-browser"><label for="scene-target-select" id="scene-target-label">Inspecter une installation</label><select id="scene-target-select" aria-describedby="scene-view-hint"><option value="">Vue d’ensemble</option></select><p id="scene-view-hint">Clique sur un bâtiment ou sélectionne-le ici. Glisse pour orbiter.</p></div>
       </div>
-      <aside class="hangar-departure">
+      <aside class="hangar-departure" id="departure-panel">
         <div class="hangar-wallet" aria-label="Ressources de la base"><div><span>CRÉDITS</span><strong id="menu-wallet">120</strong></div><div><span>MINERAIS</span><strong id="menu-minerals">80</strong></div><div><span>GAZ</span><strong id="menu-gas">25</strong></div></div>
         <div class="departure-heading"><span class="faction-chip" id="mission-faction-chip">TERRAN</span><button class="text-link" data-command-open="missions">Choisir</button></div>
         <h2 id="selected-mission-title">Première expédition</h2>
@@ -1143,6 +1235,20 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
         <div class="intro-detail" id="intro-detail"><span class="ready-light" aria-hidden="true"></span><span id="menu-skin-name">Éclaireur équipé</span></div>
         <div class="secret-menu-feedback" id="secret-menu-feedback" role="status" aria-live="polite" data-progress="0" hidden></div>
         <span class="sr-only" id="ship-skin-name">ÉCLAIREUR</span>
+      </aside>
+      <aside class="scene-inspector" id="scene-inspector" aria-labelledby="scene-inspector-title" hidden>
+        <div class="scene-inspector-top"><span id="scene-inspector-kind">INSTALLATION</span><button class="icon-button" id="scene-inspector-close" aria-label="Fermer l’inspection et retrouver le départ"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <div class="scene-wallet" id="scene-wallet" aria-label="Ressources disponibles"></div>
+        <span class="scene-state" id="scene-inspector-status"></span>
+        <h2 id="scene-inspector-title" tabindex="-1"></h2>
+        <p id="scene-inspector-description"></p>
+        <div class="scene-inspector-stats" id="scene-inspector-stats"></div>
+        <p class="scene-next-effect" id="scene-next-effect"></p>
+        <p class="command-price" id="scene-inspector-cost"></p>
+        <button class="command-action" id="scene-primary-action">Construire</button>
+        <div class="scene-inspector-actions"><button class="small-button" id="scene-focus-button">Centrer la caméra</button><button class="small-button" id="scene-secondary-action">Gérer la base</button></div>
+        <button class="scene-return-button" id="scene-return-button">Retour au départ →</button>
+        <p id="scene-notice" role="status" aria-live="polite"></p>
       </aside>
     </section>
 
@@ -1220,7 +1326,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
     <div class="best-record"><span class="record-icon" aria-hidden="true">✦</span><div><span class="micro-label">RECORD PERSONNEL</span><strong id="best-value">000000</strong></div></div>
     <div class="keyboard-guide"><span>GLISSER · ORBITE</span><span class="footer-divider"></span><span>MOLETTE · ZOOM</span></div>
     <span class="footer-note">TERRAN. ZERG. PROTOSS.<br>QUINZE SIGNAUX AU-DELÀ DE LA FRONTIÈRE.</span>
-    <span class="mobile-note">GLISSE POUR OBSERVER LE VAISSEAU</span>
+    <span class="mobile-note">CLIQUE POUR INSPECTER · GLISSE POUR ORBITER</span>
     <button class="signal-button" id="secret-console-button" title="Console de navigation" aria-label="Ouvrir la console de navigation"><svg aria-hidden="true"><use href="#i-signal"/></svg></button>
   </footer>
 
@@ -1254,9 +1360,10 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
     <div class="help-row"><span class="help-symbol">✣</span><div><h3>Garde le contrôle</h3><p>Flèches, <strong>ZQSD</strong> ou <strong>WASD</strong> pour te déplacer. Sur mobile, glisse le doigt sur le champ d’étoiles.</p></div></div>
     <div class="help-row"><svg><use href="#i-bolt"/></svg><div><h3>Choisis le bon instant</h3><p><strong>Espace</strong> : esquive invincible. Au hangar, débloque <strong>E · Nova</strong> pour nettoyer l’écran, <strong>R · Égide</strong> pour te protéger et <strong>F · Surcharge</strong> pour doubler la cadence.</p></div></div>
     <div class="help-row"><svg><use href="#i-target"/></svg><div><h3>Apprends à lire le danger</h3><p>Éclaireurs, artilleurs, intercepteurs et bastions ont leurs propres attaques. Évite les projectiles corail et les zones annoncées. Les boss changent de phase en perdant de la vie.</p></div></div>
-    <div class="help-row"><svg><use href="#i-shop"/></svg><div><h3>Prépare ton vaisseau</h3><p>Équipe une arme et une armure dans l’Inventaire. Les négociants achètent les pièces en réserve et échangent les ressources. Améliore ta base et ses docks pour acquérir les quatre vaisseaux. Les pièces équipées apparaissent sur le vaisseau dans le hangar 3D et en combat.</p></div></div>
+    <div class="help-row"><svg><use href="#i-shop"/></svg><div><h3>Prépare ton vaisseau</h3><p>Équipe une arme, une armure et un auxiliaire dans l’Inventaire : missiles guidés, explosions, drones de combat ou de réparation. Les négociants vendent 44 pièces et échangent les ressources. Les pièces installées apparaissent dans le hangar 3D et en combat.</p></div></div>
     <div class="help-row"><svg><use href="#i-shop"/></svg><div><h3>Construis ton vaisseau</h3><p>Les ennemis, le plasma et les boss donnent des crédits. Achète des modules permanents et des compétences. Entre les secteurs, <strong>60 crédits</strong> réparent deux points de coque.</p></div></div>
     <div class="help-row"><svg><use href="#i-shield"/></svg><div><h3>Repars plus fort</h3><p>Les crédits et les achats sont conservés après une défaite. <strong>P</strong> ou <strong>Échap</strong> met en pause. L’aide suspend aussi les combats.</p></div></div>
+    <div class="help-row"><svg><use href="#i-cadence"/></svg><div><h3>Construis ton bastion en 3D</h3><p>Bascule entre <strong>Base orbitale</strong> et <strong>Hangar</strong>. Clique sur un bâtiment ou un vaisseau, ou choisis-le dans le sélecteur. Le panneau affiche les coûts et les prérequis. Les vaisseaux verrouillés restent visibles dans leurs baies. Glisse pour orbiter ; molette pour zoomer ; <strong>Vue</strong> pour retrouver l’ensemble.</p></div></div>
     <div class="help-row"><svg><use href="#i-star"/></svg><div><h3>Gagne tes couleurs</h3><p>Le hangar contient un onglet <strong>Skins</strong>. Chaque apparence indique le boss et la difficulté nécessaires. Chaque nouvelle victoire compte immédiatement, même si l’expédition se termine ensuite par une défaite.</p></div></div>
     <p class="help-footnote">Progression sauvegardée dans ce navigateur. Exporte-la depuis le hangar pour la transférer vers une autre version ou un autre appareil. Son facultatif.</p>
     <button class="launch-button" id="understood-button"><span>C’est parti, j’ai compris</span></button>
@@ -1276,11 +1383,14 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
     protoss: { id: 'protoss', name: 'Protoss', color: '#EAD49A', accent: '#8EEBFA', description: 'Géométrie dorée et énergie psionique. Boucliers, rayons et flottes d’intercepteurs.' },
   };
 
-  function weapon(id, name, faction, tier, description, price, damageFactor, fireRateFactor, projectileSpeed, pattern, pierce, shape, color, accent, barrels = 1) {
-    return { id, name, kind: 'weapon', faction, tier, description, cost: price, sellValue: Math.floor(price.credits * 0.4), forgeLevel: Math.max(0, tier - 1), stats: { damageFactor, fireRateFactor, projectileSpeed, pattern, pierce }, visual: { shape, color, accent, barrels } };
+  function weapon(id, name, faction, tier, description, price, damageFactor, fireRateFactor, projectileSpeed, pattern, pierce, shape, color, accent, barrels = 1, homing = 0, blastRadius = 0) {
+    return { id, name, kind: 'weapon', faction, tier, description, cost: price, sellValue: Math.floor(price.credits * 0.4), forgeLevel: Math.max(0, tier - 1), stats: { damageFactor, fireRateFactor, projectileSpeed, pattern, pierce, ...(homing > 0 ? { homing } : {}), ...(blastRadius > 0 ? { blastRadius } : {}) }, visual: { shape, color, accent, barrels } };
   }
   function armor(id, name, faction, tier, description, price, healthBonus, shieldHits, shieldRegen, regenInterval, speedFactor, shape, color, accent, thickness) {
     return { id, name, kind: 'armor', faction, tier, description, cost: price, sellValue: Math.floor(price.credits * 0.4), forgeLevel: Math.max(0, tier - 1), stats: { healthBonus, shieldHits, shieldRegen, regenInterval, speedFactor }, visual: { shape, color, accent, thickness } };
+  }
+  function auxiliary(id, name, faction, tier, description, price, stats, shape, color, accent, count = 1) {
+    return { id, name, kind: 'module', faction, tier, description, cost: price, sellValue: Math.floor(price.credits * 0.4), forgeLevel: Math.max(0, tier - 1), stats: { damageFactor: 1, cooldownFactor: 1, speedFactor: 1, healthBonus: 0, shieldHits: 0, shieldRegen: 0, regenInterval: 0, magnetBonus: 0, droneCount: 0, droneDamage: 0, droneInterval: 0, ...stats }, visual: { shape, color, accent, count } };
   }
 
   const gear = [
@@ -1304,6 +1414,30 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
     armor('phaseweave', 'Tissage de phase', 'protoss', 1, '+1 bouclier, rechargé en 16 s. Vitesse +4 %.', cost(150, 30, 25), 0, 1, 16, 0, 1.04, 'shielded', '#C9DDED', '#8BE5FF', 0.7),
     armor('psionic', 'Égide psionique', 'protoss', 2, '+1 point de coque et 2 boucliers, rechargés en 14 s par point.', cost(310, 90, 70), 1, 2, 14, 0, 1, 'shielded', '#D5C9EE', '#8CEBFF', 1),
     armor('prismatic', 'Sanctuaire prismatique', 'protoss', 3, '+1 point de coque et 3 boucliers, rechargés en 10 s par point. Vitesse −3 %.', cost(580, 160, 140), 1, 3, 10, 0, 0.97, 'shielded', '#EBD8A6', '#A6F4FF', 1.25),
+    weapon('tracker', 'Missiles Hermine', 'terran', 2, 'Missiles guidés : dégâts +12 %, cadence −10 %. Correction de trajectoire à 3,5 rad/s.', cost(330, 100, 45), 1.12, 0.9, 440, 'seeker', 0, 'seeker', '#E6B28A', '#9DE6FF', 2, 3.5),
+    weapon('flak', 'Autocanon Brise-essaim', 'terran', 3, 'Obus explosifs : dégâts +20 %, cadence −15 %. Explosion de 70 px au premier impact.', cost(520, 160, 75), 1.2, 0.85, 570, 'flak', 0, 'flak', '#D6B38B', '#FFC97A', 2, 0, 70),
+    weapon('siegebreaker', 'Artillerie Bastion', 'terran', 4, 'Artillerie lourde : dégâts +80 %, cadence −25 %. Explosion de 110 px au premier impact.', cost(850, 260, 150), 1.8, 0.75, 520, 'flak', 0, 'siege', '#A2B3C4', '#FFD89B', 3, 0, 110),
+    weapon('needleburst', 'Aiguillons chasseurs', 'zerg', 2, 'Aiguillons guidés : dégâts +5 %, cadence +10 %. Correction de trajectoire à 4,3 rad/s.', cost(320, 85, 60), 1.05, 1.1, 480, 'seeker', 0, 'seeker', '#B4D47B', '#E3B7EB', 3, 4.3),
+    weapon('bilecannon', 'Canon de bile', 'zerg', 3, 'Poches de bile explosives : dégâts +30 %, cadence −20 %. Explosion de 90 px au premier impact.', cost(510, 150, 90), 1.3, 0.8, 500, 'flak', 0, 'flak', '#B8D56A', '#E5C69D', 1, 0, 90),
+    weapon('ravager', 'Faucheur organique', 'zerg', 4, 'Projectiles guidés : dégâts +65 %, cadence +5 %, correction à 5 rad/s. Traverse une cible supplémentaire.', cost(820, 230, 180), 1.65, 1.05, 600, 'seeker', 1, 'seeker', '#D2A9DC', '#CDFA81', 2, 5),
+    weapon('arcblade', 'Arc d’Archonte', 'protoss', 3, 'Éventail psionique : dégâts +35 %, cadence +15 %. Traverse une cible supplémentaire.', cost(590, 170, 130), 1.35, 1.15, 900, 'fan', 1, 'prism', '#A8DDF8', '#D6B4FF', 3),
+    weapon('starlance', 'Lance stellaire', 'protoss', 4, 'Rayon de précision : dégâts +85 %, cadence normale. Traverse quatre cibles supplémentaires.', cost(920, 280, 210), 1.85, 1, 1350, 'beam', 4, 'lance', '#F3DFB1', '#BDFAFF', 2),
+    armor('reactive', 'Plaques réactives', 'terran', 2, '+2 points de coque et vitesse +2 %. Un blindage mobile sans bouclier.', cost(290, 100, 30), 2, 0, 0, 0, 1.02, 'plated', '#A7BDC7', '#F7BF89', 0.95),
+    armor('ablative', 'Blindage ablatif', 'terran', 3, '+4 points de coque. Vitesse −16 % ; aucun bouclier.', cost(520, 180, 65), 4, 0, 0, 0, 0.84, 'plated', '#8A9EB0', '#EDB47B', 1.5),
+    armor('juggernaut', 'Citadelle de guerre', 'terran', 4, '+4 points de coque et 2 boucliers, rechargés en 14 s par point. Vitesse −18 %.', cost(860, 290, 140), 4, 2, 14, 0, 0.82, 'plated', '#687F95', '#FFDA9D', 1.65),
+    armor('chitin', 'Chitine adaptative', 'zerg', 2, '+2 points de coque. Régénère 1 point toutes les 22 s ; vitesse +4 %.', cost(300, 90, 50), 2, 0, 0, 22, 1.04, 'organic', '#9D8FBB', '#CFEF9A', 1.05),
+    armor('regenerator', 'Membrane régénérante', 'zerg', 3, '+1 point de coque. Régénère 1 point toutes les 8 s ; vitesse +10 %.', cost(550, 150, 110), 1, 0, 0, 8, 1.1, 'organic', '#A5B391', '#E4A4D9', 1.1),
+    armor('elderhide', 'Carapace souveraine', 'zerg', 4, '+3 points de coque, 1 bouclier rechargé en 20 s et 1 point régénéré toutes les 10 s. Vitesse +6 %.', cost(840, 240, 180), 3, 1, 20, 10, 1.06, 'organic', '#B390C6', '#D8EF87', 1.6),
+    armor('phaseguard', 'Garde de phase', 'protoss', 3, '+4 boucliers, rechargés en 13 s par point. Vitesse +8 % ; aucun bonus de coque.', cost(580, 160, 130), 0, 4, 13, 0, 1.08, 'shielded', '#C9CAE9', '#B0F6FF', 1.1),
+    armor('astralplate', 'Manteau astral', 'protoss', 4, '+2 points de coque et 4 boucliers, rechargés en 8 s par point. Vitesse −2 %.', cost(890, 250, 210), 2, 4, 8, 0, 0.98, 'shielded', '#EADCB5', '#B4F1FF', 1.45),
+    auxiliary('aux_capacitor', 'Condensateur de phase', 'protoss', 1, 'Recharge de l’esquive et des compétences ×0,85. Se combine avec le refroidissement et le réacteur.', cost(180, 45, 30), { cooldownFactor: 0.85 }, 'capacitor', '#B2DBF1', '#E2C3FF'),
+    auxiliary('aux_magnet', 'Collecteur orbital', 'neutral', 1, 'Ajoute 85 px à la portée de collecte. Les crédits et matériaux restent gagnés en mission.', cost(140, 55, 10), { magnetBonus: 85 }, 'magnet', '#BADBCD', '#B6F49A'),
+    auxiliary('aux_thrusters', 'Propulseurs vectoriels', 'terran', 2, 'Vitesse ×1,18. Se combine avec le châssis et l’armure.', cost(260, 80, 40), { speedFactor: 1.18 }, 'thrusters', '#A5C4D8', '#FFD39D'),
+    auxiliary('aux_bulwark', 'Rempart auxiliaire', 'terran', 2, '+1 point de coque et 1 bouclier, rechargé en 16 s. Vitesse −4 %. Le meilleur délai de recharge des boucliers est retenu.', cost(300, 110, 50), { healthBonus: 1, shieldHits: 1, shieldRegen: 16, speedFactor: 0.96 }, 'bulwark', '#96AFC1', '#FFDB9E'),
+    auxiliary('aux_targeting', 'Matrice de visée', 'protoss', 3, 'Dégâts de l’arme ×1,18. Les dégâts des drones sont indépendants.', cost(480, 130, 100), { damageFactor: 1.18 }, 'targeting', '#D2CEEA', '#AAEFFF'),
+    auxiliary('aux_sentry', 'Drone sentinelle', 'terran', 2, 'Un drone d’escorte tire toutes les 0,75 s : 1,4 dégât par projectile, indépendant de l’arme.', cost(350, 100, 60), { droneCount: 1, droneDamage: 1.4, droneInterval: 0.75 }, 'sentry', '#B4C7D3', '#FFD39A'),
+    auxiliary('aux_swarm', 'Essaim d’escorte', 'zerg', 4, 'Deux drones tirent chacun toutes les 0,65 s : 1,1 dégât par projectile, indépendant de l’arme.', cost(720, 220, 160), { droneCount: 2, droneDamage: 1.1, droneInterval: 0.65 }, 'swarm', '#BD9ACB', '#D2EE8A', 2),
+    auxiliary('aux_mender', 'Drone réparateur', 'zerg', 3, 'Un drone de soutien régénère 1 point de coque toutes les 14 s. Aucun tir. Le meilleur délai entre armure et module est retenu.', cost(460, 120, 90), { droneCount: 1, regenInterval: 14 }, 'mender', '#A6C5AA', '#DBF5B4'),
   ];
 
   const ships = [
@@ -1315,7 +1449,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
 
   const base = [
     { id: 'dock', name: 'Chantier spatial', maxLevel: 3, description: 'Débloque l’achat des vaisseaux Avant-garde, Symbiote puis Oracle.', costs: [cost(180, 80), cost(360, 140, 45), cost(650, 230, 110)], effects: ['Éclaireur disponible.', 'Avant-garde disponible à l’achat.', 'Avant-garde et Symbiote disponibles à l’achat.', 'Toute la flotte est disponible à l’achat.'] },
-    { id: 'forge', name: 'Forge d’armement', maxLevel: 3, description: 'Niveau 1 : achats de rang 2. Niveau 2 : achats de rang 3. Chaque niveau ajoute 4 % de dégâts.', costs: [cost(150, 70), cost(300, 130, 50), cost(520, 210, 100)], effects: ['Achats de rang 1. Les équipements gagnés restent utilisables.', 'Achats jusqu’au rang 2 ; dégâts +4 %.', 'Achats jusqu’au rang 3 ; dégâts +8 %.', 'Achats jusqu’au rang 3 ; dégâts +12 %.'] },
+    { id: 'forge', name: 'Forge d’armement', maxLevel: 3, description: 'Chaque niveau ouvre le rang d’équipement suivant : rang 2, puis 3, puis 4. Ajoute aussi 4 % de dégâts par niveau.', costs: [cost(150, 70), cost(300, 130, 50), cost(520, 210, 100)], effects: ['Achats de rang 1. Les équipements gagnés restent utilisables.', 'Achats jusqu’au rang 2 ; dégâts +4 %.', 'Achats jusqu’au rang 3 ; dégâts +8 %.', 'Achats jusqu’au rang 4 ; dégâts +12 %.'] },
     { id: 'reactor', name: 'Réacteur central', maxLevel: 3, description: 'Réduit les recharges de 6 % par niveau, en complément du module Refroidissement.', costs: [cost(160, 50, 35), cost(320, 100, 75), cost(560, 180, 140)], effects: ['Aucun bonus de recharge.', 'Recharges ×0,94.', 'Recharges ×0,88.', 'Recharges ×0,82.'] },
     { id: 'medical', name: 'Infirmerie', maxLevel: 3, description: 'Ajoute 1 point de coque maximale par niveau au prochain départ.', costs: [cost(160, 65, 10), cost(320, 120, 40), cost(540, 200, 90)], effects: ['Aucun bonus de coque.', '+1 point de coque.', '+2 points de coque.', '+3 points de coque.'] },
     { id: 'refinery', name: 'Raffinerie', maxLevel: 3, description: 'Augmente les minerais et le gaz gagnés sur les boss d’expédition de 15 % par niveau. Aucune production passive.', costs: [cost(140, 60, 15), cost(280, 110, 45), cost(480, 180, 100)], effects: ['Butin de ressources normal.', '+15 % de ressources sur les boss d’expédition.', '+30 % de ressources sur les boss d’expédition.', '+45 % de ressources sur les boss d’expédition.'] },
@@ -1397,9 +1531,9 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
 (() => {
   'use strict';
 
-  const VERSION = 4;
-  const STORAGE_KEY = 'derive.progress.v4';
-  const PREVIOUS_STORAGE_KEYS = ['derive.progress.v3', 'derive.progress.v2'];
+  const VERSION = 5;
+  const STORAGE_KEY = 'derive.progress.v5';
+  const PREVIOUS_STORAGE_KEYS = ['derive.progress.v4', 'derive.progress.v3', 'derive.progress.v2'];
   const LEGACY_BEST_KEY = 'derive.best.v1';
   const LIMIT = 1_000_000_000;
   const STACK_LIMIT = 9_999;
@@ -1411,6 +1545,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
   const MISSIONS = CONTENT.missions;
   const TRADES = CONTENT.trades;
   const GEAR_IDS = GEAR.map(item => item.id);
+  const LEGACY_GEAR_IDS = ['pulse', 'railgun', 'hellfire', 'yamato', 'acid', 'spines', 'bioplasma', 'ion', 'prism', 'voidlance', 'flight', 'plating', 'aegis_plate', 'fortress', 'carapace', 'symbiote', 'leviathan_hide', 'phaseweave', 'psionic', 'prismatic'];
   const SHIP_IDS = SHIPS.map(ship => ship.id);
   const BASE_IDS = BASE.map(building => building.id);
   const MISSION_IDS = MISSIONS.map(mission => mission.id);
@@ -1541,7 +1676,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       secretDiscovered: false,
       resources: { minerals: 80, gas: 25 },
       inventory: { pulse: 1, flight: 1 },
-      equipment: { weapon: 'pulse', armor: 'flight' },
+      equipment: { weapon: 'pulse', armor: 'flight', module: null },
       fleet: { owned: ['scout'], equipped: 'scout' },
       base: { dock: 0, forge: 0, reactor: 0, medical: 0, refinery: 0 },
       selectedMission: 't_ironclad',
@@ -1550,7 +1685,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
 
   function sanitize(value) {
     const state = freshState();
-    if (!isObject(value) || ![2, 3, VERSION].includes(value.version)) return state;
+    if (!isObject(value) || ![2, 3, 4, VERSION].includes(value.version)) return state;
     state.credits = integer(value.credits, 120);
     state.best = integer(value.best);
     const upgrades = isObject(value.upgrades) ? value.upgrades : {};
@@ -1576,11 +1711,11 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       }
       state.secretDiscovered = value.secretDiscovered === true || DIFFICULTIES.some(difficulty => state.bossKills.crocodilo[difficulty] > 0);
     }
-    if (value.version === VERSION) {
+    if (value.version >= 4) {
       const resources = isObject(value.resources) ? value.resources : {};
       for (const id of RESOURCE_IDS) state.resources[id] = integer(resources[id], state.resources[id]);
       const inventory = isObject(value.inventory) ? value.inventory : {};
-      for (const id of GEAR_IDS) {
+      for (const id of value.version === 4 ? LEGACY_GEAR_IDS : GEAR_IDS) {
         const count = integer(inventory[id], 0, STACK_LIMIT);
         if (count > 0) state.inventory[id] = count;
       }
@@ -1589,6 +1724,10 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       for (const kind of ['weapon', 'armor']) {
         const item = GEAR.find(entry => entry.id === equipment[kind] && entry.kind === kind);
         if (item && state.inventory[item.id] > 0) state.equipment[kind] = item.id;
+      }
+      if (value.version === VERSION) {
+        const module = GEAR.find(entry => entry.id === equipment.module && entry.kind === 'module');
+        if (module && state.inventory[module.id] > 0) state.equipment.module = module.id;
       }
       const fleet = isObject(value.fleet) ? value.fleet : {};
       if (Array.isArray(fleet.owned)) state.fleet.owned = [...new Set(['scout', ...fleet.owned.filter(id => SHIP_IDS.includes(id))])];
@@ -1603,7 +1742,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
   }
 
   function validImport(value) {
-    if (!isObject(value) || ![2, 3, VERSION].includes(value.version) || !isInteger(value.credits) || !isInteger(value.best)) return false;
+    if (!isObject(value) || ![2, 3, 4, VERSION].includes(value.version) || !isInteger(value.credits) || !isInteger(value.best)) return false;
     if (!keysMatch(value.upgrades, UPGRADE_IDS) || !keysMatch(value.skills, SKILL_IDS) || !isObject(value.stats)) return false;
     if (!UPGRADE_IDS.every(id => isInteger(value.upgrades[id], ITEMS.find(item => item.id === id).costs.length))) return false;
     if (!SKILL_IDS.every(id => typeof value.skills[id] === 'boolean')) return false;
@@ -1621,15 +1760,19 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
     if (!isObject(value.skins) || typeof value.skins.equipped !== 'string' || !Array.isArray(value.skins.unlocked)) return false;
     const allowedSkins = value.version === 3 ? LEGACY_SKINS.map(skin => skin.id) : SKIN_IDS;
     if (!value.skins.unlocked.every(id => allowedSkins.includes(id)) || new Set(value.skins.unlocked).size !== value.skins.unlocked.length) return false;
-    if (value.version === VERSION) {
+    if (value.version >= 4) {
       if (!keysMatch(value.resources, RESOURCE_IDS) || !RESOURCE_IDS.every(id => isInteger(value.resources[id]))) return false;
-      if (!keysMatch(value.inventory, GEAR_IDS, false)) return false;
+      if (!keysMatch(value.inventory, value.version === 4 ? LEGACY_GEAR_IDS : GEAR_IDS, false)) return false;
       if (!Object.values(value.inventory).every(count => isInteger(count, STACK_LIMIT) && count > 0)) return false;
       if (!STARTER_IDS.every(id => value.inventory[id] >= 1)) return false;
-      if (!keysMatch(value.equipment, ['weapon', 'armor'])) return false;
+      if (!keysMatch(value.equipment, value.version === 4 ? ['weapon', 'armor'] : ['weapon', 'armor', 'module'])) return false;
       for (const kind of ['weapon', 'armor']) {
         const item = GEAR.find(entry => entry.id === value.equipment[kind] && entry.kind === kind);
         if (!item || !(value.inventory[item.id] > 0)) return false;
+      }
+      if (value.version === VERSION && value.equipment.module !== null) {
+        const module = GEAR.find(entry => entry.id === value.equipment.module && entry.kind === 'module');
+        if (!module || !(value.inventory[module.id] > 0)) return false;
       }
       if (!isObject(value.fleet) || !Array.isArray(value.fleet.owned) || !value.fleet.owned.includes('scout')) return false;
       if (!value.fleet.owned.every(id => SHIP_IDS.includes(id)) || new Set(value.fleet.owned).size !== value.fleet.owned.length) return false;
@@ -1680,24 +1823,33 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       const weapon = GEAR.find(item => item.id === this._state.equipment.weapon);
       const armor = GEAR.find(item => item.id === this._state.equipment.armor);
       const ship = SHIPS.find(entry => entry.id === this._state.fleet.equipped);
+      const auxiliary = GEAR.find(item => item.id === this._state.equipment.module && item.kind === 'module');
+      const module = auxiliary?.stats || {};
       const base = this._state.base;
-      const shieldMax = armor.stats.shieldHits + ship.stats.shieldBonus;
+      const shieldMax = armor.stats.shieldHits + ship.stats.shieldBonus + (module.shieldHits || 0);
+      const shieldIntervals = [armor.stats.shieldRegen, module.shieldRegen].filter(value => value > 0);
+      const regenIntervals = [armor.stats.regenInterval, module.regenInterval].filter(value => value > 0);
       return {
-        damage: (1 + 0.35 * levels.damage) * weapon.stats.damageFactor * ship.stats.damageFactor * (1 + 0.04 * base.forge),
+        damage: (1 + 0.35 * levels.damage) * weapon.stats.damageFactor * ship.stats.damageFactor * (1 + 0.04 * base.forge) * (module.damageFactor || 1),
         fireInterval: 0.23 / (1 + 0.18 * levels.cadence) / weapon.stats.fireRateFactor,
-        maxHealth: 3 + levels.hull + armor.stats.healthBonus + ship.stats.healthBonus + base.medical,
-        magnetRadius: 95 + 35 * levels.magnet,
-        cooldownFactor: (1 - 0.12 * levels.cooling) * (1 - 0.06 * base.reactor),
-        speedFactor: armor.stats.speedFactor * ship.stats.speedFactor,
+        maxHealth: 3 + levels.hull + armor.stats.healthBonus + ship.stats.healthBonus + base.medical + (module.healthBonus || 0),
+        magnetRadius: 95 + 35 * levels.magnet + (module.magnetBonus || 0),
+        cooldownFactor: (1 - 0.12 * levels.cooling) * (1 - 0.06 * base.reactor) * (module.cooldownFactor || 1),
+        speedFactor: armor.stats.speedFactor * ship.stats.speedFactor * (module.speedFactor || 1),
         shieldMax,
-        shieldRegen: shieldMax > 0 ? armor.stats.shieldRegen || 18 : 0,
-        regenInterval: armor.stats.regenInterval,
+        shieldRegen: shieldMax > 0 ? shieldIntervals.length ? Math.min(...shieldIntervals) : 18 : 0,
+        regenInterval: regenIntervals.length ? Math.min(...regenIntervals) : 0,
         weaponPattern: weapon.stats.pattern,
         projectileSpeed: weapon.stats.projectileSpeed,
         pierce: weapon.stats.pierce,
         weaponColor: weapon.visual.color,
         armorColor: armor.visual.color,
         shipFaction: ship.faction,
+        homing: weapon.stats.homing || 0,
+        blastRadius: weapon.stats.blastRadius || 0,
+        droneCount: module.droneCount || 0,
+        droneDamage: module.droneDamage || 0,
+        droneInterval: module.droneInterval || 0,
       };
     }
 
@@ -1799,6 +1951,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
         ship: copy(SHIPS.find(ship => ship.id === this._state.fleet.equipped)),
         weapon: copy(GEAR.find(item => item.id === this._state.equipment.weapon)),
         armor: copy(GEAR.find(item => item.id === this._state.equipment.armor)),
+        module: this._state.equipment.module ? copy(GEAR.find(item => item.id === this._state.equipment.module)) : null,
         skin: this.getEquippedSkin(), modifiers: this.getModifiers(),
       };
     }
@@ -1824,6 +1977,13 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       if (!(this._state.inventory[id] > 0)) return { ok: false, reason: 'Vous ne possédez pas cet équipement.' };
       if (this._state.equipment[item.kind] !== id) { this._state.equipment[item.kind] = id; this._commit(); }
       return { ok: true, reason: `${item.name} équipé.`, item: this.getGearCatalog().find(entry => entry.id === id) };
+    }
+
+    unequipModule() {
+      if (this._state.equipment.module === null) return { ok: true, reason: 'Aucun module auxiliaire équipé.', module: null };
+      this._state.equipment.module = null;
+      this._commit();
+      return { ok: true, reason: 'Module auxiliaire retiré. Il reste dans votre inventaire.', module: null };
     }
 
     sellItem(id, count = 1) {
@@ -2037,7 +2197,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       if (typeof raw !== 'string' || raw.length > 100_000) return { ok: false, reason: 'Fichier de sauvegarde invalide.' };
       let parsed;
       try { parsed = JSON.parse(raw); } catch (_) { return { ok: false, reason: 'La sauvegarde doit être un fichier JSON valide.' }; }
-      if (!validImport(parsed)) return { ok: false, reason: 'Cette sauvegarde n’est pas une sauvegarde DÉRIVE V2/V3/V4 valide ou contient des valeurs incompatibles.' };
+      if (!validImport(parsed)) return { ok: false, reason: 'Cette sauvegarde n’est pas une sauvegarde DÉRIVE V2/V3/V4/V5 valide ou contient des valeurs incompatibles.' };
       this._state = sanitize(parsed);
       this._commit();
       return { ok: true, reason: 'Progression restaurée.' };
@@ -2175,6 +2335,8 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       this.vortices = [];
       this.playerBeams = [];
       this.burstQueue = [];
+      this.playerBlasts = [];
+      this.drones = [];
       this.boss = null;
       this.particles = [];
       this.rings = [];
@@ -2258,6 +2420,10 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
         vortex.x = vortex.x / oldWidth * this.width;
         vortex.y = vortex.y / oldHeight * this.height;
         vortex.radius = clamp(vortex.radius * this.width / oldWidth, 35, 100);
+      }
+      for (const drone of this.drones) {
+        drone.x = drone.x / oldWidth * this.width;
+        drone.y = drone.y / oldHeight * this.height;
       }
       if (this.boss) {
         this.boss.x = this.boss.x / oldWidth * this.width;
@@ -2371,6 +2537,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       this.keys.clear();
       Object.assign(this.player, { x: this.width / 2, y: this.height * 0.76, vx: 0, vy: 0, angle: 0, invincible: 1.2, dashTime: 0, dashCooldown: 0, dashX: 0, dashY: -1 });
       this.keepPlayerInBounds();
+      this.resetDrones();
       this.ensureAudio();
       if (encounter !== 'secret') this.sound('start');
       this.canvas.focus({ preventScroll: true });
@@ -2410,6 +2577,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       this.kills = 0;
       this.bossesDefeated = 0;
       this.runCredits = 0;
+      this.drones = [];
       this.loot = { items: [], resources: { minerals: 0, gas: 0 }, firstClear: false };
       this.resetSkills();
       this.player.dashTime = 0;
@@ -2433,6 +2601,8 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       this.vortices = [];
       this.playerBeams = [];
       this.burstQueue = [];
+      this.playerBlasts = [];
+      for (const drone of this.drones) drone.target = null;
       this.boss = null;
     }
 
@@ -2480,12 +2650,17 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
         shieldMax: clamp(Math.floor(Number(next.shieldMax) || 0), 0, 8),
         shieldRegen: clamp(Number(next.shieldRegen) || 0, 0, 60),
         regenInterval: clamp(Number(next.regenInterval) || 0, 0, 90),
-        weaponPattern: ['single', 'twin', 'fan', 'beam', 'burst'].includes(next.weaponPattern) ? next.weaponPattern : 'twin',
+        weaponPattern: ['single', 'twin', 'fan', 'beam', 'burst', 'seeker', 'flak'].includes(next.weaponPattern) ? next.weaponPattern : 'twin',
         projectileSpeed: clamp(Number(next.projectileSpeed) || 630, 300, 1500),
         pierce: clamp(Math.floor(Number(next.pierce) || 0), 0, 6),
         weaponColor: /^#[0-9a-f]{6}$/i.test(next.weaponColor || '') ? next.weaponColor : '#b7ffd9',
         armorColor: /^#[0-9a-f]{6}$/i.test(next.armorColor || '') ? next.armorColor : '#819e96',
         shipFaction: ['terran', 'zerg', 'protoss'].includes(next.shipFaction) ? next.shipFaction : 'neutral',
+        homing: clamp(Number(next.homing) || 0, 0, 12),
+        blastRadius: clamp(Number(next.blastRadius) || 0, 0, 180),
+        droneCount: clamp(Math.floor(Number(next.droneCount) || 0), 0, 2),
+        droneDamage: clamp(Number(next.droneDamage) || 0, 0, 15),
+        droneInterval: clamp(Number(next.droneInterval) || 0, 0, 10),
       };
       const increase = this.modifiers.maxHealth - this.maxHealth;
       this.maxHealth = this.modifiers.maxHealth;
@@ -2555,6 +2730,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       this.pointer = null;
       Object.assign(this.player, { x: this.width / 2, y: this.height * 0.8, vx: 0, vy: 0, angle: 0, invincible: 2, dashTime: 0, dashCooldown: 0 });
       this.keepPlayerInBounds();
+      this.resetDrones();
       this.lastFrame = performance.now();
       this.canvas.focus({ preventScroll: true });
       this.sound('sector');
@@ -2797,6 +2973,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       player.vx = dt ? (player.x - oldX) / dt : 0;
       player.vy = dt ? (player.y - oldY) / dt : 0;
       player.angle += (clamp(player.vx / 1500, -0.25, 0.25) - player.angle) * (1 - Math.exp(-10 * dt));
+      this.updateDrones(dt);
 
       this.shotClock -= dt;
       if (this.shotClock <= 0) {
@@ -2849,6 +3026,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       for (const enemy of this.enemies) this.updateEnemy(enemy, dt);
       for (const bullet of this.bullets) {
         const oldBulletX = bullet.x; const oldBulletY = bullet.y;
+        if (bullet.homing > 0) this.guideProjectile(bullet, dt);
         bullet.x += (bullet.vx || 0) * dt;
         bullet.y += (bullet.vy ?? -630) * dt;
         bullet.life -= dt;
@@ -2857,6 +3035,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
         for (const rock of this.rocks) {
           if (!rock.active || bullet.hits?.has(rock)) continue;
           if (segmentDistance(rock.x, rock.y, oldBulletX, oldBulletY, bullet.x, bullet.y) < rock.radius * 0.85 + 3) {
+            if (bullet.blastRadius > 0) { this.detonateProjectile(bullet, rock); if (this.mode !== 'playing') return; break; }
             this.consumeProjectile(bullet, rock);
             rock.hp -= bullet.damage || this.modifiers.damage;
             rock.hit = 0.08;
@@ -2868,6 +3047,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
         if (!bullet.active) continue;
         for (const enemy of this.enemies) {
           if (enemy.active && !bullet.hits?.has(enemy) && segmentDistance(enemy.x, enemy.y, oldBulletX, oldBulletY, bullet.x, bullet.y) < enemy.radius + 3) {
+            if (bullet.blastRadius > 0) { this.detonateProjectile(bullet, enemy); if (this.mode !== 'playing') return; break; }
             this.consumeProjectile(bullet, enemy);
             this.hitEnemy(enemy, bullet.damage || this.modifiers.damage);
             if (!bullet.active) break;
@@ -2877,8 +3057,8 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
           const boss = this.boss;
           const rx = boss.radius * boss.hitX + 3; const ry = boss.radius * boss.hitY + 3;
           if (segmentDistance(0, 0, (oldBulletX - boss.x) / rx, (oldBulletY - boss.y) / ry, (bullet.x - boss.x) / rx, (bullet.y - boss.y) / ry) < 1) {
-            this.consumeProjectile(bullet, boss);
-            this.hitBoss(bullet.damage || this.modifiers.damage);
+            if (bullet.blastRadius > 0) this.detonateProjectile(bullet, boss);
+            else { this.consumeProjectile(bullet, boss); this.hitBoss(bullet.damage || this.modifiers.damage); }
             if (this.mode !== 'playing') return;
           }
         }
@@ -2961,16 +3141,27 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       } else this.hullRegenClock = 0;
     }
 
-    addPlayerBullet(offset, angle, damage) {
+    addPlayerBullet(offset, angle, damage, options = {}) {
       if (this.bullets.length >= 180) return;
-      const speed = this.modifiers.projectileSpeed;
-      this.bullets.push({ x: this.player.x + offset, y: this.player.y - 20, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: Math.max(2.2, this.height / speed + 0.4), active: true, damage, pierce: this.modifiers.pierce, hits: new Set(), overdrive: this.skills.overdrive.activeRemaining > 0 });
+      const speed = options.speed || this.modifiers.projectileSpeed;
+      const bullet = { x: options.x ?? this.player.x + offset, y: options.y ?? this.player.y - 20, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: Math.max(options.life || 2.2, this.height / speed + 0.4), active: true, damage, pierce: options.pierce ?? this.modifiers.pierce, hits: new Set(), overdrive: this.skills.overdrive.activeRemaining > 0, homing: options.homing ?? this.modifiers.homing, blastRadius: options.blastRadius ?? this.modifiers.blastRadius, exploded: false, target: null, source: options.source || 'player', color: options.color || this.modifiers.weaponColor };
+      this.bullets.push(bullet);
+      return bullet;
     }
 
     firePlayerWeapon() {
       const damage = this.modifiers.damage;
       switch (this.modifiers.weaponPattern) {
         case 'single': this.addPlayerBullet(0, -Math.PI / 2, damage * 2); break;
+        case 'seeker': {
+          const origin = { x: this.player.x, y: this.player.y - 20 };
+          const target = this.acquireTarget(origin);
+          const angle = target ? Math.atan2(target.y - origin.y, target.x - origin.x) : -Math.PI / 2;
+          const missile = this.addPlayerBullet(0, angle, damage * 2, { life: 3.8 });
+          if (missile) missile.target = target;
+          break;
+        }
+        case 'flak': this.addPlayerBullet(0, -Math.PI / 2, damage * 2); break;
         case 'fan': for (const angle of [-0.19, 0, 0.19]) this.addPlayerBullet(0, -Math.PI / 2 + angle, damage * 0.78); break;
         case 'burst':
           this.addPlayerBullet(0, -Math.PI / 2, damage * 0.74);
@@ -2985,6 +3176,93 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       bullet.hits?.add(target);
       if (bullet.pierce > 0) bullet.pierce -= 1;
       else bullet.active = false;
+    }
+
+    isTargetAvailable(target, excluded) {
+      return Boolean(target?.active && target.hp > 0 && !excluded?.has(target) && target.x > -25 && target.x < this.width + 25 && target.y > -35 && target.y < this.height + 15);
+    }
+
+    acquireTarget(origin, excluded) {
+      let closest = null; let best = Infinity;
+      const candidates = this.boss ? [...this.enemies, this.boss] : this.enemies;
+      for (const target of candidates) {
+        if (!this.isTargetAvailable(target, excluded)) continue;
+        const dx = target.x - origin.x; const dy = target.y - origin.y;
+        // Prefer targets in front, while retaining a nearby moving target after an overshoot.
+        const priority = Math.hypot(dx, dy) * (dy > 40 ? 1.6 : 1);
+        if (priority < best) { best = priority; closest = target; }
+      }
+      return closest;
+    }
+
+    guideProjectile(bullet, dt) {
+      if (!this.isTargetAvailable(bullet.target, bullet.hits)) bullet.target = this.acquireTarget(bullet, bullet.hits);
+      if (!bullet.target) return;
+      const current = Math.atan2(bullet.vy, bullet.vx);
+      const desired = Math.atan2(bullet.target.y - bullet.y, bullet.target.x - bullet.x);
+      const difference = Math.atan2(Math.sin(desired - current), Math.cos(desired - current));
+      const angle = current + clamp(difference, -bullet.homing * dt, bullet.homing * dt);
+      const speed = Math.hypot(bullet.vx, bullet.vy);
+      bullet.vx = Math.cos(angle) * speed; bullet.vy = Math.sin(angle) * speed;
+    }
+
+    detonateProjectile(bullet, primary) {
+      if (!bullet.active || bullet.exploded || !(bullet.blastRadius > 0)) return false;
+      bullet.exploded = true; bullet.active = false;
+      const radius = bullet.blastRadius; const color = bullet.color || this.modifiers.weaponColor;
+      const blast = { x: bullet.x, y: bullet.y, radius, color, life: 0.36, maxLife: 0.36 };
+      this.playerBlasts.push(blast);
+      this.sparks(bullet.x, bullet.y, color, this.reducedMotion ? 8 : 18, radius * 2.3);
+      this.sound('flak');
+      const damageFor = (target, hitRadius) => {
+        if (target === primary) return bullet.damage;
+        const gap = Math.max(0, distance(bullet, target) - hitRadius);
+        return gap > radius ? 0 : bullet.damage * (1 - 0.35 * gap / radius);
+      };
+      for (const rock of this.rocks) {
+        if (!rock.active) continue;
+        const amount = damageFor(rock, rock.radius * 0.85);
+        if (!amount) continue;
+        rock.hp -= amount; rock.hit = 0.12;
+        if (rock.hp <= 0) this.breakRock(rock);
+      }
+      for (const enemy of this.enemies) {
+        if (!enemy.active) continue;
+        const amount = damageFor(enemy, enemy.radius);
+        if (amount) this.hitEnemy(enemy, amount);
+      }
+      if (this.boss?.active) {
+        const amount = damageFor(this.boss, this.boss.radius * Math.min(this.boss.hitX, this.boss.hitY));
+        if (amount) this.hitBoss(amount);
+      }
+      return true;
+    }
+
+    resetDrones() {
+      const support = this.loadout?.module?.id === 'aux_mender';
+      this.drones = Array.from({ length: this.modifiers.droneCount }, (_, index) => ({ index, support, x: this.player.x + (index ? 1 : -1) * 32, y: this.player.y + 8, angle: -Math.PI / 2, shotClock: 0.2 + index * 0.12, flash: 0, target: null }));
+    }
+
+    updateDrones(dt) {
+      for (const drone of this.drones) {
+        const side = drone.index ? 1 : -1;
+        const drift = this.reducedMotion ? 0 : Math.sin(this.elapsed * 2.2 + drone.index * Math.PI) * 4;
+        const x = clamp(this.player.x + side * (drone.support ? 35 : 32) + drift, 10, this.width - 10);
+        const y = clamp(this.player.y + 8 + Math.cos(this.elapsed * 1.7 + drone.index) * (this.reducedMotion ? 0 : 4), 12, this.height - 14);
+        const follow = 1 - Math.exp(-13 * dt);
+        drone.x += (x - drone.x) * follow; drone.y += (y - drone.y) * follow;
+        drone.flash = Math.max(0, drone.flash - dt);
+        if (drone.support || this.modifiers.droneDamage <= 0 || this.modifiers.droneInterval <= 0) continue;
+        drone.shotClock = Math.max(0, drone.shotClock - dt);
+        if (!this.isTargetAvailable(drone.target)) drone.target = this.acquireTarget(drone);
+        if (!drone.target) continue;
+        drone.angle = Math.atan2(drone.target.y - drone.y, drone.target.x - drone.x);
+        if (drone.shotClock > 0) continue;
+        this.addPlayerBullet(0, drone.angle, this.modifiers.droneDamage, { x: drone.x, y: drone.y, speed: 500, pierce: 0, homing: 0, blastRadius: 0, source: 'drone', color: this.loadout?.module?.visual?.accent || '#b7ffd9' });
+        drone.shotClock += this.modifiers.droneInterval;
+        drone.flash = 0.12;
+        this.sound('droneShot');
+      }
     }
 
     firePlayerBeam(damage) {
@@ -3225,6 +3503,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       this.pickupClock = 7;
       this.shieldClock = 18;
       this.keepPlayerInBounds();
+      this.resetDrones();
       this.sound(secret ? 'crocEntry' : 'warning');
       this.toast(secret ? 'SIGNAL INTERDIT · BOMBARDILO CROCODILO' : `${definition.name} · détruisez le cœur`);
       this.emit();
@@ -3811,9 +4090,11 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       }
       for (const ring of this.rings) { ring.radius += dt * (ring.speed || 95); ring.life -= dt; }
       for (const floater of this.floaters) { floater.y -= dt * 30; floater.life -= dt; }
+      for (const blast of this.playerBlasts) blast.life -= dt;
       this.particles = this.particles.filter(item => item.life > 0);
       this.rings = this.rings.filter(item => item.life > 0);
       this.floaters = this.floaters.filter(item => item.life > 0);
+      this.playerBlasts = this.playerBlasts.filter(item => item.life > 0);
     }
 
     draw() {
@@ -3843,15 +4124,38 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
         ctx.lineWidth = boosted ? 3 : 2;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        for (const bullet of this.bullets) { const speed = Math.hypot(bullet.vx || 0, bullet.vy || -630); ctx.moveTo(bullet.x, bullet.y); ctx.lineTo(bullet.x - (bullet.vx || 0) / speed * 13, bullet.y - (bullet.vy || -630) / speed * 13); }
+        for (const bullet of this.bullets) { if (bullet.source === 'drone' || bullet.homing > 0 || bullet.blastRadius > 0) continue; const speed = Math.hypot(bullet.vx || 0, bullet.vy || -630); ctx.moveTo(bullet.x, bullet.y); ctx.lineTo(bullet.x - (bullet.vx || 0) / speed * 13, bullet.y - (bullet.vy || -630) / speed * 13); }
         ctx.stroke();
+        for (const bullet of this.bullets) {
+          if (bullet.source !== 'drone' && !bullet.homing && !bullet.blastRadius) continue;
+          ctx.save(); ctx.translate(bullet.x, bullet.y); ctx.rotate(Math.atan2(bullet.vy, bullet.vx) + Math.PI / 2);
+          ctx.shadowColor = bullet.color; ctx.strokeStyle = bullet.color; ctx.fillStyle = bullet.color; ctx.lineWidth = 1.5;
+          if (bullet.homing > 0) {
+            this.drawHull([[0, -6], [3, 0], [4, 6], [0, 4], [-4, 6], [-3, 0]], bullet.color, '#fff0d9');
+            ctx.strokeStyle = tint(bullet.color, 0.4); ctx.beginPath(); ctx.moveTo(0, 5); ctx.lineTo(0, 17); ctx.stroke();
+          } else if (bullet.blastRadius > 0) {
+            ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, TAU); ctx.fill();
+            ctx.fillStyle = '#fff3ce'; ctx.fillRect(-1.5, -2.5, 3, 5);
+            ctx.strokeStyle = tint(bullet.color, 0.4); ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, 14); ctx.stroke();
+          } else { ctx.beginPath(); ctx.moveTo(0, -3); ctx.lineTo(0, 8); ctx.stroke(); }
+          ctx.restore();
+        }
         for (const beam of this.playerBeams) {
           ctx.globalAlpha = clamp(beam.life / beam.maxLife, 0, 1);
           ctx.lineWidth = 9; ctx.strokeStyle = tint(this.modifiers.weaponColor, 0.18); ctx.beginPath(); ctx.moveTo(beam.x, beam.fromY); ctx.lineTo(beam.x, beam.toY); ctx.stroke();
           ctx.lineWidth = 2.5; ctx.strokeStyle = this.modifiers.weaponColor; ctx.beginPath(); ctx.moveTo(beam.x, beam.fromY); ctx.lineTo(beam.x, beam.toY); ctx.stroke();
         }
         ctx.restore();
+        this.drawDrones();
         if (this.health > 0) this.drawShip(this.player.x, this.player.y, this.player.angle, 1, this.player.invincible > 0 || this.skills.aegis.activeRemaining > 0, this.player.dashTime > 0);
+      }
+      for (const blast of this.playerBlasts) {
+        const opacity = clamp(blast.life / blast.maxLife, 0, 1);
+        const glow = ctx.createRadialGradient(blast.x, blast.y, 0, blast.x, blast.y, blast.radius);
+        glow.addColorStop(0, tint(blast.color, opacity * 0.32)); glow.addColorStop(0.65, tint(blast.color, opacity * 0.12)); glow.addColorStop(1, tint(blast.color, 0));
+        ctx.fillStyle = glow; ctx.fillRect(blast.x - blast.radius, blast.y - blast.radius, blast.radius * 2, blast.radius * 2);
+        ctx.strokeStyle = tint(blast.color, opacity * 0.7); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(blast.x, blast.y, blast.radius * (1 - opacity * 0.22), 0, TAU); ctx.stroke();
       }
       for (const particle of this.particles) {
         ctx.globalAlpha = Math.max(0, particle.life / particle.maxLife);
@@ -4606,6 +4910,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       if (skin.shape !== 'heavy') { ctx.fillStyle = p.accent; const lights = skin.shape === 'needle' ? 13 : skin.shape === 'split' ? 11 : 19; ctx.fillRect(-lights - 1.5, 16, 3, 2); ctx.fillRect(lights - 1.5, 16, 3, 2); }
       ctx.fillStyle = p.shadow; for (const tx of thrusters) ctx.fillRect(tx - 4, 17, 8, 3);
       this.drawShipEquipment(p);
+      this.drawModuleAttachment(p);
       if (this.shield > 0 && this.mode !== 'menu') {
         ctx.strokeStyle = tint(this.modifiers.armorColor, 0.3); ctx.lineWidth = 1;
         ctx.beginPath(); ctx.ellipse(0, 0, 29, 34, 0, 0, TAU); ctx.stroke();
@@ -4695,8 +5000,100 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
           for (const side of [-1, 1]) this.drawHull([[side * 4, -32], [side * 8, -11], [side * 3, -6], [side * 2, -21]], color, accent);
           ctx.strokeStyle = accent; ctx.beginPath(); ctx.moveTo(0, -29); ctx.lineTo(0, -11); ctx.stroke();
           break;
+        case 'seeker': {
+          const count = clamp(visual.barrels || 2, 1, 3);
+          for (let i = 0; i < count; i++) {
+            const x = (i - (count - 1) / 2) * 11;
+            if (weapon.faction === 'zerg') this.drawHull([[x, -27], [x + 4, -11], [x + 2, -4], [x - 3, -5], [x - 4, -13]], color, accent);
+            else this.drawHull([[x - 4, -21], [x, -27], [x + 4, -21], [x + 4, -5], [x - 4, -5]], '#5a6876', color);
+            ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(x, -17, weapon.id === 'ravager' ? 2.8 : 1.8, 0, TAU); ctx.fill();
+          }
+          break;
+        }
+        case 'flak':
+          if (weapon.faction === 'zerg') {
+            ctx.fillStyle = color; ctx.strokeStyle = accent; ctx.beginPath(); ctx.ellipse(0, -12, 8, 12, 0, 0, TAU); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#425c36'; ctx.beginPath(); ctx.ellipse(0, -21, 4, 3, 0, 0, TAU); ctx.fill();
+          } else for (const side of [-1, 1]) {
+            this.drawHull([[side * 10 - 4, -25], [side * 10 + 4, -25], [side * 10 + 5, -5], [side * 10 - 5, -5]], '#687786', color);
+            ctx.fillStyle = accent; ctx.fillRect(side * 10 - 3, -23, 6, 3); ctx.fillRect(side * 10 - 3, -13, 6, 2);
+          }
+          break;
+        case 'siege':
+          this.drawHull([[-8, -25], [8, -25], [11, -7], [-11, -7]], color, accent);
+          for (const x of [-5, 0, 5]) { ctx.fillStyle = '#364653'; ctx.fillRect(x - 1.5, -31, 3, 20); ctx.fillStyle = accent; ctx.fillRect(x - 1.5, -31, 3, 3); }
+          break;
         default:
           for (const side of [-1, 1]) { ctx.fillStyle = palette.shadow; ctx.fillRect(side * 10 - 2, -15, 4, 13); ctx.fillStyle = color; ctx.fillRect(side * 10 - 1, -17, 2, 8); }
+      }
+    }
+
+    drawModuleAttachment(palette) {
+      const module = this.loadout?.module;
+      if (!module) return;
+      const ctx = this.ctx; const visual = module.visual || {};
+      const color = visual.color || palette.wing; const accent = visual.accent || palette.accent;
+      ctx.save(); ctx.translate(0, 13); ctx.lineWidth = 1;
+      switch (visual.shape) {
+        case 'capacitor':
+          this.drawHull([[-6, -6], [6, -6], [8, 3], [0, 8], [-8, 3]], color, accent);
+          for (const x of [-3, 0, 3]) { ctx.strokeStyle = accent; ctx.beginPath(); ctx.moveTo(x, -3); ctx.lineTo(x, 4); ctx.stroke(); }
+          break;
+        case 'magnet':
+          ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI); ctx.stroke();
+          ctx.fillStyle = accent; ctx.fillRect(-9, -4, 4, 5); ctx.fillRect(5, -4, 4, 5);
+          break;
+        case 'thrusters':
+          for (const side of [-1, 1]) { this.drawHull([[side * 7, -6], [side * 14, -4], [side * 14, 6], [side * 8, 7]], color, accent); ctx.fillStyle = accent; ctx.beginPath(); ctx.moveTo(side * 9, 6); ctx.lineTo(side * 11, 16 + Math.sin(this.sceneTime * 30) * 2); ctx.lineTo(side * 13, 6); ctx.fill(); }
+          break;
+        case 'bulwark':
+          this.drawHull([[-10, -5], [10, -5], [12, 2], [0, 10], [-12, 2]], color, accent);
+          ctx.strokeStyle = accent; ctx.beginPath(); ctx.moveTo(0, -3); ctx.lineTo(0, 6); ctx.moveTo(-7, 0); ctx.lineTo(7, 0); ctx.stroke();
+          break;
+        case 'targeting':
+          ctx.fillStyle = color; ctx.strokeStyle = accent; ctx.beginPath(); ctx.arc(0, 0, 7, 0, TAU); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, TAU); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-4, 0); ctx.moveTo(10, 0); ctx.lineTo(4, 0); ctx.moveTo(0, -10); ctx.lineTo(0, -4); ctx.stroke();
+          break;
+        case 'sentry':
+          this.drawHull([[-8, -4], [8, -4], [10, 4], [-10, 4]], color, accent);
+          ctx.strokeStyle = accent; ctx.beginPath(); ctx.arc(0, 0, 4, 0, TAU); ctx.stroke();
+          break;
+        case 'swarm':
+          for (const side of [-1, 1]) { ctx.fillStyle = color; ctx.strokeStyle = accent; ctx.beginPath(); ctx.ellipse(side * 6, 0, 4.5, 6, side * 0.35, 0, TAU); ctx.fill(); ctx.stroke(); }
+          break;
+        case 'mender':
+          this.drawHull([[-6, -6], [6, -6], [8, 5], [-8, 5]], color, accent);
+          ctx.fillStyle = accent; ctx.fillRect(-1.5, -4, 3, 7); ctx.fillRect(-4, -2, 8, 3);
+          break;
+      }
+      ctx.restore();
+    }
+
+    drawDrones() {
+      const ctx = this.ctx; const module = this.loadout?.module;
+      if (!module || !this.drones.length) return;
+      const color = module.visual?.color || '#b2c7cb'; const accent = module.visual?.accent || '#c3ffd1';
+      for (const drone of this.drones) {
+        if (drone.support && this.health < this.maxHealth) {
+          ctx.save(); ctx.strokeStyle = tint(accent, 0.22 + Math.sin(this.sceneTime * 4) * 0.06); ctx.lineWidth = 1; ctx.setLineDash([3, 6]); ctx.beginPath(); ctx.moveTo(drone.x, drone.y); ctx.lineTo(this.player.x, this.player.y + 8); ctx.stroke(); ctx.restore();
+        }
+        ctx.save(); ctx.translate(drone.x, drone.y); ctx.rotate(drone.support ? Math.sin(this.sceneTime) * 0.1 : drone.angle + Math.PI / 2);
+        ctx.shadowColor = accent; ctx.shadowBlur = drone.flash > 0 ? 13 : 4;
+        if (drone.support) {
+          this.drawHull([[-6, -5], [6, -5], [9, 0], [6, 7], [-6, 7], [-9, 0]], color, accent);
+          ctx.fillStyle = accent; ctx.fillRect(-1.5, -3, 3, 8); ctx.fillRect(-4, -0.5, 8, 3);
+          ctx.strokeStyle = tint(accent, 0.45); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, 12, 0, TAU); ctx.stroke();
+        } else if (module.id === 'aux_swarm') {
+          for (const side of [-1, 1]) this.drawHull([[side * 2, -5], [side * 10, -2], [side * 7, 7], [side * 2, 3]], color, accent);
+          this.drawHull([[0, -9], [4, -1], [3, 7], [-3, 7], [-4, -1]], color, accent);
+        } else {
+          this.drawHull([[-5, -6], [5, -6], [7, 3], [3, 7], [-3, 7], [-7, 3]], color, accent);
+          ctx.fillStyle = '#455d70'; ctx.fillRect(-9, -1, 4, 7); ctx.fillRect(5, -1, 4, 7);
+          ctx.fillStyle = accent; ctx.fillRect(-1, -10, 2, 8);
+        }
+        if (!drone.support) { ctx.fillStyle = drone.flash > 0 ? '#fff5cf' : accent; ctx.beginPath(); ctx.arc(0, -4, drone.flash > 0 ? 3.5 : 2, 0, TAU); ctx.fill(); }
+        ctx.restore();
       }
     }
 
@@ -4783,6 +5180,8 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
 
     sound(kind) {
       if (kind === 'shot') this.tone(760, 390, 0.045, 0.035, 'triangle');
+      else if (kind === 'droneShot') this.tone(1050, 620, 0.055, 0.028, 'sine');
+      else if (kind === 'flak') { this.tone(155, 45, 0.18, 0.11, 'triangle'); this.tone(390, 100, 0.1, 0.04, 'sawtooth'); }
       else if (kind === 'pickup') { this.tone(660, 880, 0.11, 0.16); this.tone(990, 1320, 0.14, 0.12, 'sine', 0.07); }
       else if (kind === 'break') this.tone(110, 35, 0.12, 0.15, 'triangle');
       else if (kind === 'damage') { this.tone(150, 36, 0.3, 0.3, 'sawtooth'); this.tone(70, 28, 0.35, 0.25); }
@@ -4826,7 +5225,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
 
   </script>
   <script>
-/* DÉRIVE — a self-contained, lit 3D dock. No assets, network or dependencies. */
+/* DÉRIVE V5 — orbital colony and fleet dock. Real, lit geometry; no dependencies. */
 (() => {
   'use strict';
 
@@ -4922,11 +5321,21 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       }
     }
     scaleShip(scale) { for (let i = 0; i < this.data.length; i += STRIDE) { this.data[i] *= scale; this.data[i + 1] = (this.data[i + 1] - 1.4) * scale + 1.4; this.data[i + 2] *= scale; } }
+    append(source, position = [0, 0, 0], scale = 1, yaw = 0, hologram = null) {
+      const data = source.data || source, start = this.data.length;
+      for (let i = 0; i < data.length; i += STRIDE) {
+        const point = add(position, rotateY([data[i] * scale, data[i + 1] * scale, data[i + 2] * scale], yaw));
+        const normal = rotateY([data[i + 3], data[i + 4], data[i + 5]], yaw);
+        const tint = hologram ? mix([data[i + 6], data[i + 7], data[i + 8]], hologram, .86) : [data[i + 6], data[i + 7], data[i + 8]];
+        this.data.push(...point, ...normal, ...tint, hologram ? .24 : data[i + 9]);
+      }
+      return { start, end: this.data.length };
+    }
   }
 
   function configuration(loadout, base) {
-    const ship = loadout?.ship || {}, weapon = loadout?.weapon || {}, armor = loadout?.armor || {};
-    const sv = ship.visual || {}, wv = weapon.visual || {}, av = armor.visual || {}, palette = loadout?.skin?.palette || {};
+    const ship = loadout?.ship || {}, weapon = loadout?.weapon || {}, armor = loadout?.armor || {}, auxiliary = loadout?.module || {};
+    const sv = ship.visual || {}, wv = weapon.visual || {}, av = armor.visual || {}, mv = auxiliary.visual || {}, palette = loadout?.skin?.palette || {};
     const faction = ['terran', 'zerg', 'protoss'].includes(ship.faction) ? ship.faction : sv.shape === 'organic' ? 'zerg' : sv.shape === 'interceptor' ? 'protoss' : 'terran';
     return {
       faction, shipShape: typeof sv.shape === 'string' ? sv.shape : 'scout', scale: clamp(finite(sv.scale, 1), .72, 1.32),
@@ -4936,117 +5345,9 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       weaponShape: wv.shape || 'pulse', weaponColor: color(wv.color, '#526b70'), weaponAccent: color(wv.accent, '#b8f5d4'),
       barrels: clamp(Math.round(finite(wv.barrels, 2)), 1, 3), weaponTier: clamp(finite(weapon.tier, 1), 1, 5),
       armorShape: av.shape || 'light', armorColor: color(av.color, '#637a83'), armorAccent: color(av.accent, '#8dd7d4'), thickness: clamp(finite(av.thickness, .7), .45, 1.7),
+      moduleShape: loadout?.module ? mv.shape || 'capacitor' : null, moduleColor: color(mv.color, '#667e93'), moduleAccent: color(mv.accent, '#83d7ef'), moduleCount: clamp(Math.round(finite(mv.count, 1)), 1, 2),
       base: Object.fromEntries(['dock', 'forge', 'reactor', 'medical', 'refinery'].map(id => [id, clamp(Math.floor(finite(base?.[id])), 0, 3)])),
     };
-  }
-
-  function buildEnvironment(base) {
-    const g = new Geometry();
-    const floor = material('#17242b'), seam = material('#0c171c'), metal = material('#37454b'), frame = material('#26373f'), edge = material('#526367');
-    const light = material('#b6e2d4', .75), cyan = material('#73cbbb', .5), dim = material('#376a66', .14), amber = material('#d7a563', .22), dark = material('#101d22');
-    g.quad([-15, -.15, -14], [-15, -.15, 15], [15, -.15, 15], [15, -.15, -14], floor, [0, -1, 0]);
-    for (let i = -12; i <= 12; i += 3) { g.box([i, -.137, 0], [.025, .02, 28], seam); g.box([0, -.136, i], [28, .02, .025], seam); }
-    for (const side of [-1, 1]) {
-      g.box([side * 7.1, -.1, 1], [.8, .06, 21], dark);
-      for (let z = -8; z < 11; z += 1.1) g.box([side * 7.1, -.057, z], [.65, .025, .2], metal);
-      g.box([side * 7.63, -.1, 1], [.05, .035, 21], dim);
-      const x = side * 11.6;
-      g.quad([x, -.12, -12], [x, 8.8, -12], [x, 8.8, 12], [x, -.12, 12], material('#172630'), [x + side, 4, 0]);
-      for (const z of [-9, -3, 3, 9]) {
-        g.box([side * 10.7, 4.3, z], [.48, 8.8, .7], frame);
-        g.box([side * 10.2, 1.0, z], [.6, 1.9, 1], metal);
-        g.box([side * 10.38, 4.2, z + .37], [.08, 5.2, .08], cyan);
-        g.box([side * 11.36, 3.5, z + 1.5], [.2, 3.1, 2.0], material('#22353d'));
-        g.box([side * 11.22, 4.35, z + 1.5], [.05, .05, 1.65], dim);
-        g.box([side * 11.2, 3.9, z + 1.5], [.05, .045, 1.1], dim);
-      }
-      g.box([side * 8.9, 7.45, .2], [.42, .45, 24], metal);
-      g.box([side * 8.86, 7.19, .2], [.22, .04, 22], light);
-      for (const z of [-8, -1, 6]) {
-        g.box([side * 5.5, 8.12, z], [10.7, .42, .36], frame);
-        g.box([side * 5.2, 7.87, z], [4.3, .035, .24], light);
-      }
-    }
-    // The rear and side walls are one-sided, so orbiting outside makes a clean cutaway.
-    g.quad([-11.6, -.15, -12], [11.6, -.15, -12], [11.6, 8.8, -12], [-11.6, 8.8, -12], material('#172831'), [0, 4, -13]);
-    g.box([0, 3.45, -11.8], [8, 7.1, .2], material('#0d1b22'));
-    for (const side of [-1, 1]) {
-      g.box([side * 2.02, 3.3, -11.59], [3.8, 6.4, .18], material('#30424b'));
-      for (let i = 0; i < 5; i++) g.box([side * 2.0, .8 + i * 1.15, -11.45], [3.55, .045, .05], material('#556266'));
-      g.box([side * 4.25, 3.5, -11.49], [.16, 6.5, .15], amber);
-    }
-    g.box([0, 3.35, -11.39], [.035, 6.45, .05], dark);
-    g.box([0, 7.05, -11.4], [8.8, .25, .36], metal);
-    g.box([0, 7.23, -11.12], [2.4, .1, .06], light);
-    for (let i = 0; i < 6; i++) g.box([-1.0 + i * .4, 6.55, -11.27], [.16, .08, .045], dim);
-
-    // A solid, bevelled service platform with concentric light strips.
-    g.cylinder([0, -.08, 0], [0, .18, 0], 5.5, 5.5, frame, 56);
-    g.cylinder([0, .18, 0], [0, .4, 0], 5.5, 5.18, metal, 56);
-    g.cylinder([0, .4, 0], [0, .42, 0], 5.18, 5.18, material('#233236'), 56);
-    g.ring([0, .427, 0], 4.95, 4.99, cyan, 64);
-    g.ring([0, .428, 0], 4.61, 4.64, material('#708782'), 64);
-    g.ring([0, .43, 0], 0, 3.45, material('#172528'), 48, .72);
-    g.ring([0, .432, 0], 0, 2.9, material('#121e23'), 40, .68);
-    for (let i = 0; i < 16; i++) {
-      const angle = i / 16 * TAU;
-      g.box([Math.sin(angle) * 5.1, .435, Math.cos(angle) * 5.1], [.12, .02, .3], i % 4 ? edge : amber, angle);
-    }
-    for (const side of [-1, 1]) {
-      g.box([side * 3.75, .44, 1.65], [.7, .02, .06], material('#88988c'));
-      g.box([side * 3.75, .44, -1.65], [.7, .02, .06], material('#88988c'));
-      g.box([side * 3.75, .44, 0], [.035, .02, 3.3], material('#667b70'));
-    }
-    for (const [x, z] of [[-1.1, -1.45], [1.1, -1.45], [0, 2.1]]) {
-      g.box([x, .51, z], [.8, .15, .55], metal);
-      g.cylinder([x, .58, z], [x, 1.28, z], .09, .09, edge, 8);
-      g.box([x, 1.31, z], [.48, .08, .38], material('#546b65'));
-    }
-    // Baseline equipment makes the dock inhabited before any building upgrade.
-    g.box([-7.8, .6, 5.0], [1.5, 1.35, 1.05], frame, -.12);
-    g.box([-7.84, 1.31, 5.01], [1.55, .12, 1.1], edge, -.12);
-    g.box([-7.79, 1.18, 5.57], [.67, .1, .025], amber, -.12);
-    g.box([7.9, .45, -1.7], [1.4, 1.05, 1.4], metal, .2);
-    g.box([7.85, 1.05, -1.7], [1.1, .13, 1.15], frame, .2);
-    for (const side of [-1, 1]) {
-      g.cylinder([side * 6.1, -.1, -5.8], [side * 6.1, 1.25, -5.8], .25, .25, frame, 10);
-      g.box([side * 6.1, 1.55, -5.8], [.8, .55, .16], metal, side * .25);
-      g.box([side * 6.1, 1.55, -5.68], [.65, .37, .045], material('#5b9e9c', .23), side * .25);
-    }
-    for (let level = 0; level < base.dock; level++) {
-      const z = -4.3 + level * 3;
-      for (const side of [-1, 1]) {
-        g.box([side * 6.25, 1.6, z], [.25, 3.5, .35], metal);
-        g.box([side * 5.45, 3.29, z], [1.8, .22, .28], edge);
-        g.cylinder([side * 4.65, 3.25, z], [side * 4.65, 2.3, z], .035, .035, amber, 6);
-        g.box([side * 4.65, 2.27, z], [.25, .23, .3], frame);
-      }
-    }
-    if (base.forge) {
-      g.box([-9.2, 1.1, -.3], [2.0, 2.35, 2.5], frame);
-      g.box([-8.12, 1.25, -.3], [.1, 1.1, 1.8], material('#b96f43', .38));
-      for (let i = 0; i < base.forge + 1; i++) g.box([-9.3 + i * .35, 2.45, -.3], [.13, .45, 1.6], metal);
-    }
-    if (base.reactor) {
-      const h = 2.1 + base.reactor * .5;
-      g.cylinder([8.3, 0, -7.5], [8.3, h, -7.5], .7, .7, frame, 14);
-      g.cylinder([8.3, .3, -7.5], [8.3, h - .3, -7.5], .74, .74, material('#6e9ead', .3), 14);
-      for (let i = 0; i <= base.reactor + 1; i++) g.torus([8.3, .35 + i * (h - .7) / (base.reactor + 1), -7.5], .77, .09, metal, 16, 4);
-      g.cylinder([8.3, h, -7.5], [8.3, h + .2, -7.5], .85, .7, edge, 14);
-    }
-    if (base.medical) {
-      g.box([-8.4, .85, -7.1], [1.5, 1.85, 1.25], material('#72897d'));
-      g.box([-8.4, 1.2, -6.45], [.15, .65, .04], material('#a8e1ae', .4));
-      g.box([-8.4, 1.2, -6.44], [.6, .16, .04], material('#a8e1ae', .4));
-      for (let i = 1; i < base.medical; i++) g.box([-9.4 + i * .55, .42, -5.8], [.45, .9, .6], material('#506d5c'));
-    }
-    for (let i = 0; i < base.refinery + 1; i++) {
-      const x = 8.35 + (i % 2) * 1.1, z = 4.1 + Math.floor(i / 2) * 1.2;
-      g.cylinder([x, 0, z], [x, 1.55, z], .4, .4, metal, 12);
-      g.cylinder([x, 1.55, z], [x, 1.75, z], .4, .22, edge, 12);
-      g.torus([x, .75, z], .41, .05, base.refinery ? material('#93c47d', .18) : dim, 16, 4);
-    }
-    return g;
   }
 
   function buildTerran(g, c) {
@@ -5125,7 +5426,24 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
     for (const side of [-1, 1]) {
       const x = side * 2.0, y = 1.26;
       g.box([x, y + .13, .0], [.55, .28, .72], material(c.shadow));
-      if (c.weaponShape === 'missile') {
+      if (c.weaponShape === 'seeker') {
+        g.box([x, y + .04, .4], [.78, .54, 1.4 * size], shell);
+        for (let barrel = 0; barrel < c.barrels; barrel++) {
+          const px = x + (barrel - (c.barrels - 1) / 2) * .25;
+          g.cylinder([px, y + .05, .5], [px, y + .05, 1.85 * size], .1, .1, metal, 8);
+          g.cylinder([px, y + .05, 1.85 * size], [px, y + .05, 2.2 * size], .1, .005, accent, 8);
+          g.box([px, y + .19, .62], [.045, .18, .38], metal);
+        }
+        g.ellipsoid([x, y + .45, .05], [.19, .19, .18], accent, 8, 4);
+      } else if (c.weaponShape === 'flak' || c.weaponShape === 'siege') {
+        const siege = c.weaponShape === 'siege', reach = (siege ? 2.4 : 1.55) * size;
+        g.box([x, y + .04, .15], [.8, .52, .9], shell);
+        g.cylinder([x, y, .5], [x, y, reach], siege ? .19 : .28, siege ? .22 : .32, metal, 10);
+        g.cylinder([x, y, reach + .02], [x, y, reach + .08], siege ? .16 : .25, siege ? .16 : .25, dark, 10);
+        for (let ring = 0; ring < 3; ring++) g.cylinder([x, y, .75 + ring * .28], [x, y, .83 + ring * .28], siege ? .28 : .34, siege ? .28 : .34, shell, 10);
+        for (const sign of [-1, 1]) g.cylinder([x + sign * .38, y - .12, -.18], [x + sign * .38, y - .12, .48], .24, .24, shell, 10);
+        g.box([x, y + .38, .4], [.1, .08, .55], accent);
+      } else if (c.weaponShape === 'missile') {
         g.box([x, y, .65], [.83, .67, 1.4], shell, side * -.05);
         for (let row = 0; row < 2; row++) for (let column = 0; column < 3; column++) {
           const px = x + (column - 1) * .23, py = y + (row - .5) * .24;
@@ -5198,12 +5516,233 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
     if (c.faction === 'zerg' || c.shipShape === 'organic') buildZerg(g, c);
     else if (c.faction === 'protoss' || c.shipShape === 'interceptor') buildProtoss(g, c);
     else buildTerran(g, c);
-    addWeapons(g, c); addArmor(g, c);
+    addWeapons(g, c); addArmor(g, c); addModule(g, c);
     // Small cosmetic insignia retain the hull's actual faction silhouette.
     if (c.skinShape === 'croc') for (const side of [-1, 1]) for (let i = 0; i < 4; i++) g.crystal([side * .45, 2.38, -.5 - i * .42], [.1, .16, .13], material(c.accent, .06));
     if (c.skinShape === 'split' || c.skinShape === 'needle') for (const side of [-1, 1]) g.box([side * .19, 2.35, -1.15], [.045, .06, 1.4], material(c.accent, .2));
     g.scaleShip(c.scale);
     return g;
+  }
+
+  function addModule(g, c) {
+    if (!c.moduleShape) return;
+    const shell = material(c.moduleColor), glow = material(c.moduleAccent, .55), dark = material(c.shadow), trim = material(mix(c.moduleColor, color('#d8e8e7'), .35));
+    const shape = c.moduleShape;
+    if (['sentry', 'swarm', 'mender'].includes(shape)) {
+      for (let i = 0; i < c.moduleCount; i++) {
+        const x = c.moduleCount === 1 ? -3.2 : (i ? 3.2 : -3.2), y = 2.6, z = -2.35;
+        g.ellipsoid([x, y, z], [.38, .22, .43], shell, 10, 5);
+        g.torus([x, y, z], .48, .045, trim, 16, 5);
+        g.crystal([x, y + .24, z], [.13, .2, .14], glow);
+        for (const side of [-1, 1]) {
+          g.box([x + side * .43, y, z], [.26, .12, .36], dark);
+          g.cylinder([x + side * .43, y, z - .25], [x + side * .43, y, z - .36], .09, .12, glow, 7);
+        }
+        if (shape === 'mender') { g.box([x, y + .19, z + .3], [.36, .055, .1], glow); g.box([x, y + .19, z + .3], [.1, .055, .36], glow); }
+        else g.cylinder([x, y - .1, z + .3], [x, y - .1, z + .85], .075, .05, trim, 7);
+      }
+    } else if (shape === 'thrusters') {
+      for (const side of [-1, 1]) {
+        g.cylinder([side * 1.0, 1.8, -1.7], [side * 1.0, 1.8, -3.2], .32, .42, shell, 12);
+        g.cylinder([side * 1.0, 1.8, -3.22], [side * 1.0, 1.8, -3.55], .28, .12, glow, 10);
+      }
+    } else if (shape === 'magnet') {
+      g.box([0, 2.43, -1.9], [.7, .2, .65], shell);
+      for (const side of [-1, 1]) { g.box([side * .33, 2.73, -1.9], [.19, .6, .22], trim); g.box([side * .33, 3.03, -1.9], [.2, .13, .23], glow); }
+    } else if (shape === 'targeting') {
+      g.cylinder([0, 2.45, -1.9], [0, 2.95, -1.9], .08, .06, trim, 7);
+      g.ellipsoid([0, 3.04, -1.9], [.38, .11, .38], shell, 12, 4);
+      g.crystal([0, 3.2, -1.9], [.09, .16, .09], glow);
+    } else if (shape === 'bulwark') {
+      for (const side of [-1, 1]) {
+        g.box([side * 1.25, 2.18, -.35], [.32, .28, 1.75], shell);
+        g.cylinder([side * 1.25, 2.36, -.35], [side * 1.25, 2.7, -.35], .14, .09, glow, 8);
+      }
+      g.torus([0, 2.65, -.55], 1.25, .055, glow, 24, 5);
+    } else {
+      for (const x of [-.25, .25]) {
+        g.cylinder([x, 2.3, -1.9], [x, 2.87, -1.9], .17, .17, shell, 10);
+        for (let i = 0; i < 3; i++) g.torus([x, 2.43 + i * .15, -1.9], .18, .035, glow, 12, 4);
+      }
+    }
+  }
+
+  const BUILDING_LAYOUT = {
+    dock: [-9.3, 0, 3.8], forge: [-6.0, 0, -6.9], reactor: [4.6, 0, -7.5],
+    medical: [9.1, 0, 1.6], refinery: [2.4, 0, 8.3],
+  };
+  const FLEET_LAYOUT = { scout: [-4.7, 0, 4.1], vanguard: [4.7, 0, 4.1], swarm: [-4.7, 0, -4.1], oracle: [4.7, 0, -4.1] };
+  const BUILDING_NAMES = { dock: 'Chantier spatial', forge: 'Forge d’armement', reactor: 'Réacteur central', medical: 'Infirmerie', refinery: 'Raffinerie' };
+  const STATUS_COLORS = { active: '#d9c88d', owned: '#8acdbb', available: '#6ec5eb', locked: '#526b83', foundation: '#6395ad', built: '#8cc8bc', max: '#ebc77e' };
+  const copy = value => value == null ? value : JSON.parse(JSON.stringify(value));
+
+  function boundsOf(data, start = 0, end = data.length) {
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (let i = start; i < end; i += STRIDE) for (let axis = 0; axis < 3; axis++) { min[axis] = Math.min(min[axis], data[i + axis]); max[axis] = Math.max(max[axis], data[i + axis]); }
+    return { min, max };
+  }
+  function addTarget(g, mesh, target, position, scale = 1, yaw = 0) {
+    const range = g.append(mesh, position, scale, yaw), bounds = boundsOf(g.data, range.start, range.end);
+    return { ...target, position: [(bounds.min[0] + bounds.max[0]) / 2, bounds.max[1] + .25, (bounds.min[2] + bounds.max[2]) / 2], bounds, ...range };
+  }
+  function octagon(radius) { return Array.from({ length: 8 }, (_, i) => [Math.cos((i + .5) / 8 * TAU) * radius, Math.sin((i + .5) / 8 * TAU) * radius]); }
+  function pipe(g, a, b, radius, surface) { g.cylinder(a, b, radius, radius, surface, 8); }
+  function railing(g, a, b, surface) {
+    pipe(g, add(a, [0, .8, 0]), add(b, [0, .8, 0]), .035, surface);
+    for (let i = 0; i <= 4; i++) { const p = mix(a, b, i / 4); pipe(g, p, add(p, [0, .8, 0]), .03, surface); }
+  }
+  function windows(g, position, count, axis = 'x', surface = material('#83cddd', .3)) {
+    for (let i = 0; i < count; i++) {
+      const offset = (i - (count - 1) / 2) * .55;
+      g.box(add(position, axis === 'x' ? [offset, 0, 0] : [0, 0, offset]), axis === 'x' ? [.32, .3, .035] : [.035, .3, .32], surface);
+    }
+  }
+  function buildBuilding(id, level) {
+    const g = new Geometry(), steel = material('#536876'), wall = material('#324854'), dark = material('#172d39'), panel = material('#73939c');
+    const light = material('#99dacd', .38), gold = material('#d8b379', .2), blue = material('#68a6c4', .3), status = material(STATUS_COLORS[level === 0 ? 'foundation' : level === 3 ? 'max' : 'built'], .35);
+    g.prism(octagon(id === 'dock' ? 3.6 : 3.05), .02, .38, steel);
+    g.prism(octagon(id === 'dock' ? 3.42 : 2.88), .38, .44, dark);
+    g.ring([0, .45, 0], id === 'dock' ? 3.14 : 2.66, id === 'dock' ? 3.18 : 2.7, status, 32);
+    for (let i = 0; i < 3; i++) g.box([-1.0 + i * .65, .465, 2.35], [.42, .035, .16], i < level ? gold : material('#31414d'));
+    if (!level) {
+      // Real footings, anchoring bolts and a luminous engineering scaffold.
+      for (const x of [-1.9, 1.9]) for (const z of [-1.6, 1.6]) {
+        g.box([x, .56, z], [.65, .25, .65], wall);
+        g.cylinder([x, .69, z], [x, .88, z], .11, .11, panel, 8);
+        pipe(g, [x, .9, z], [x, 2.8, z], .025, blue);
+      }
+      for (const z of [-1.6, 1.6]) pipe(g, [-1.9, 2.8, z], [1.9, 2.8, z], .025, blue);
+      for (const x of [-1.9, 1.9]) pipe(g, [x, 2.8, -1.6], [x, 2.8, 1.6], .025, blue);
+      if (id === 'reactor') { g.crystal([0, 1.8, 0], [.45, 1.0, .45], blue); for (const y of [1.1, 1.8, 2.5]) g.torus([0, y, 0], 1, .035, blue, 20, 4); }
+      else if (id === 'refinery') for (const x of [-.85, .85]) { g.ring([x, .74, 0], .68, .72, blue, 18); g.ring([x, 2.25, 0], .68, .72, blue, 18); pipe(g, [x - .7, .74, 0], [x - .7, 2.25, 0], .025, blue); }
+      else if (id === 'medical') { g.box([0, 1.72, .12], [1.4, .11, .4], blue); g.box([0, 1.72, .12], [.4, .11, 1.4], blue); }
+      else if (id === 'forge') { g.box([0, .95, 0], [2.25, .8, 1.5], material('#254756')); g.ring([0, 1.37, 0], .55, .6, gold, 20); }
+      else { g.box([0, .51, .1], [3.7, .07, 3.0], material('#254252')); pipe(g, [-1.6, 1.0, 0], [1.6, 2.6, 0], .035, blue); }
+      g.box([1.98, 1.05, 2.0], [.56, .8, .25], dark); g.box([1.98, 1.24, 2.14], [.42, .28, .035], blue);
+      return g;
+    }
+    if (id === 'dock') {
+      g.box([0, .62, .2], [4.6, .35, 4.8], wall);
+      for (const x of [-2.15, 2.15]) {
+        g.box([x, 2.0, -.5], [.35, 3.2, .5], steel);
+        g.box([x, .85, .3], [.2, .18, 4.35], panel);
+        g.box([x, .95, .3], [.06, .04, 4.25], blue);
+      }
+      g.box([0, 3.62, -.5], [5.0, .45, .55], gold);
+      for (let i = -2; i <= 2; i++) g.box([i * .68, 3.65, -.19], [.3, .17, .03], dark, -.25);
+      g.box([.4, 3.34, -.5], [.7, .2, .65], panel); pipe(g, [.4, 3.27, -.5], [.4, 1.8, -.5], .04, steel);
+      g.box([.4, 1.74, -.5], [.36, .12, .5], gold);
+      g.box([-2.45, .98, 1.8], [.65, 1.05, .6], dark); windows(g, [-2.45, 1.2, 2.12], 1);
+      if (level >= 2) { g.box([-2.15, 1.3, -2.0], [1.5, 1.65, 1.3], wall); windows(g, [-2.15, 1.65, -1.33], 2); g.box([0, 3.66, -1.4], [4.5, .2, .22], steel); }
+      if (level >= 3) { g.box([2.35, 2.0, -2.0], [1.3, 3.1, 1.4], wall); g.box([2.35, 3.5, -2.0], [1.6, .9, 1.65], panel); windows(g, [2.35, 3.52, -1.16], 2); pipe(g, [2.35, 3.96, -2], [2.35, 4.75, -2], .035, gold); }
+    } else if (id === 'forge') {
+      g.box([0, 1.32, 0], [3.9, 1.8, 3.2], wall);
+      g.prism([[-2,-1.7],[2,-1.7],[2,1.7],[-2,1.7]], 2.22, 2.55, steel);
+      g.box([0, 1.2, 1.63], [1.9, 1.25, .06], dark); g.box([0, 1.14, 1.68], [1.55, .62, .06], material('#df8d4a', .6));
+      for (let i = -2; i <= 2; i++) g.box([i * .29, 1.15, 1.74], [.07, .85, .08], steel);
+      for (const x of [-1.35, 1.35]) { g.cylinder([x, 2.5, -.8], [x, 3.6 + level * .22, -.8], .25, .3, steel, 10); g.cylinder([x, 3.55 + level * .22, -.8], [x, 3.68 + level * .22, -.8], .33, .33, dark, 10); }
+      windows(g, [0, 1.8, -1.63], 5, 'x', gold);
+      if (level >= 2) { g.box([-2.0, .95, .2], [.9, 1, 2.5], panel); for (const z of [-.4,.4,1.2]) g.box([-2.49,.95,z],[.05,.5,.3],dark); }
+      if (level >= 3) { g.box([.15, 2.95, .3], [2.0, .8, 1.7], wall); for (const x of [-.55,.1,.75]) g.box([x,3.4,.3],[.4,.1,1.35],gold); pipe(g,[-2.2,2.4,-1.5],[2.25,2.4,-1.5],.1,panel); }
+    } else if (id === 'reactor') {
+      g.cylinder([0,.44,0],[0,1.0,0],1.9,1.8,wall,20);
+      g.cylinder([0,1,0],[0,2.45,0],1.02,1.02,dark,16);
+      g.crystal([0,2.3,0],[.62,1.5 + level*.17,.62],material('#80dbe2',.6));
+      for (let ring = 0; ring < 2 + level; ring++) g.torus([0,1.1 + ring*.55,0],1.25,.13,ring%2?steel:light,24,6);
+      for (let i=0;i<4;i++) {const a=i/4*TAU;g.cylinder([Math.cos(a)*1.6,.6,Math.sin(a)*1.6],[Math.cos(a)*1.4,3.6+level*.2,Math.sin(a)*1.4],.12,.08,steel,8);}
+      if(level>=2) for(const x of [-2,2]) {g.box([x,1.1,0],[.65,1.3,1.4],wall);g.box([x,1.8,0],[.5,.1,1.1],blue);}
+      if(level>=3) {g.torus([0,4.0,0],1.55,.1,gold,28,5);g.crystal([0,4.45,0],[.3,.65,.3],light);}
+    } else if (id === 'medical') {
+      g.box([0,1.3,0],[3.9,1.7,3.5],material('#91aaa7'));
+      g.box([0,2.19,0],[4.15,.22,3.75],panel);
+      windows(g,[0,1.52,1.77],6); windows(g,[1.97,1.52,0],5,'z');
+      g.box([0,2.33,0],[1.55,.07,.45],light);g.box([0,2.33,0],[.45,.07,1.55],light);
+      g.box([0,1.05,1.83],[.7,1.17,.08],dark);
+      if(level>=2){g.box([-1.6,2.77,-.7],[1.3,1.05,1.8],wall);windows(g,[-1.6,2.9,.22],2);g.box([2.0,.72,.7],[1.1,.55,2],panel);}
+      if(level>=3){g.box([.3,2.98,-.7],[2.3,1.5,1.9],material('#9db6b2'));windows(g,[.3,3.2,.27],3);g.box([.3,3.81,-.7],[2.5,.15,2.1],panel);pipe(g,[1.25,3.9,-1.3],[1.25,4.55,-1.3],.04,light);}
+    } else {
+      for(const x of [-1.0,1.0]){
+        g.cylinder([x,.45,0],[x,2.85,0],.72,.72,steel,16);g.ellipsoid([x,2.88,0],[.72,.34,.72],panel,12,4);
+        g.torus([x,.72,0],.74,.06,gold,16,5);g.torus([x,2.3,0],.74,.055,dark,16,5);
+        g.box([x,1.65,.73],[.15,1.1,.035],light);
+      }
+      pipe(g,[-1.0,.8,0],[-1.0,.8,1.65],.12,panel);pipe(g,[-1.0,.8,1.65],[1.65,.8,1.65],.12,panel);
+      g.box([1.55,1.0,1.65],[.8,1.1,.8],wall);g.box([1.55,1.4,2.07],[.5,.2,.04],gold);
+      if(level>=2){g.cylinder([0,.5,-1.65],[0,3.5,-1.65],.65,.48,wall,14);g.torus([0,2.65,-1.65],.6,.09,light,16,5);}
+      if(level>=3){g.box([-1.85,2.8,-1.1],[.5,4.5,.6],wall);g.box([-1.85,4.9,-1.1],[.75,.15,.85],panel);for(let i=0;i<5;i++)g.box([-1.55,1.25+i*.62,-1.1],[.05,.1,.45],gold);railing(g,[-2,3.1,-.8],[2,3.1,-.8],panel);}
+    }
+    return g;
+  }
+
+  function buildColony(state, config) {
+    const g=new Geometry(), steel=material('#334b59'), dark=material('#102431'), rail=material('#688391'), cyan=material('#5dabb8',.22), gold=material('#c5a36d',.15);
+    g.prism(octagon(15.7),-1.0,-.32,steel);g.prism(octagon(15.4),-.32,-.12,dark);
+    g.ring([0,-.1,0],14.55,14.61,cyan,64);g.ring([0,-.09,0],13.95,14.0,material('#526a76'),64);
+    for(let i=0;i<12;i++){const a=i/12*TAU,p=[Math.cos(a)*15.1,-.4,Math.sin(a)*15.1];g.box(p,[1.1,.5,.6],steel,-a);g.box(add(p,[0,.3,0]),[.6,.04,.16],i%3?cyan:gold,-a);}
+    for(const position of Object.values(BUILDING_LAYOUT)){
+      const length=Math.hypot(position[0],position[2]),middle=mul(position,.5),angle=Math.atan2(position[0],position[2]);
+      g.box(add(middle,[0,-.04,0]),[1.9,.13,length],material('#385463'),angle);
+      for(const side of[-1,1])g.box(add(middle,rotateY([side*.83,.04,0],angle)),[.04,.025,length-.9],cyan,angle);
+    }
+    for(const x of[-11,11])for(const z of[-5,5]){g.cylinder([x,-.85,z],[x,-2.3,z],.85,.58,steel,12);g.cylinder([x,-2.31,z],[x,-2.4,z],.48,.5,cyan,12);}
+    for(const [x,z]of[[-11,-6],[10,7],[-6,11]]){g.box([x,.12,z],[1.1,.5,.8],steel,.2);g.box([x,.41,z],[1.05,.06,.75],rail,.2);}
+    const environmentLength=g.data.length;
+    // The central hangar is a separate open-front building, not a flat icon.
+    g.box([0,.15,0],[6.4,.4,5.5],steel);g.box([0,.38,0],[5.9,.06,4.9],dark);
+    for(const x of[-3.0,3.0]){g.box([x,1.6,-.3],[.3,2.8,4.8],steel);g.box([x,3.05,-.3],[.45,.25,5.1],rail);g.box([x*.97,2.85,-.3],[.06,.04,4.5],cyan);}
+    g.box([0,1.62,-2.6],[6.3,2.7,.3],steel);g.box([0,3.1,-1.5],[6.3,.25,2.5],rail);g.box([0,2.8,2.15],[6.2,.25,.3],steel);
+    g.box([0,2.97,2.32],[2.7,.13,.06],gold);windows(g,[0,2.2,-2.42],7);
+    const centralShip=buildShip(config);g.append(centralShip,[0,-.02,.1],.47,0);
+    const targets=[];
+    for(const id of Object.keys(BUILDING_LAYOUT)){
+      const level=config.base[id],definition=state.buildings.find(item=>item.id===id);
+      targets.push(addTarget(g,buildBuilding(id,level),{id:`building:${id}`,type:'building',name:definition?.name||BUILDING_NAMES[id],status:level===0?'foundation':level===3?'max':'built',level},BUILDING_LAYOUT[id]));
+    }
+    return {data:new Float32Array(g.data),targets,environmentLength,shipTriangles:centralShip.data.length/30,faction:config.faction};
+  }
+
+  function buildFleet(state, activeConfig) {
+    const g=new Geometry(), steel=material('#334d5d'), dark=material('#142936'), edge=material('#6d8794'), glow=material('#82bfca',.3);
+    g.box([0,-.15,0],[24,.35,22],dark);
+    for(let x=-10;x<=10;x+=2)g.box([x,.037,0],[.025,.02,21],material('#253e4a'));
+    for(let z=-10;z<=10;z+=2)g.box([0,.038,z],[23,.02,.025],material('#253e4a'));
+    for(const x of[-11.4,11.4]){
+      g.quad([x,0,-10],[x,6.6,-10],[x,6.6,10],[x,0,10],steel,[x+Math.sign(x),3,0]);
+      for(const z of[-8,-2,4,9]){g.box([x*.96,3.0,z],[.4,6,.45],steel);g.box([x*.94,3,z+.26],[.07,4,.07],glow);}
+      g.box([x*.8,6.25,0],[.35,.4,21],edge);g.box([x*.8,6.02,0],[.15,.035,20],glow);
+    }
+    g.quad([-11.4,0,-10],[11.4,0,-10],[11.4,6.6,-10],[-11.4,6.6,-10],steel,[0,3,-11]);
+    g.box([0,2.6,-9.8],[7,5.2,.15],dark);g.box([0,5.4,-9.6],[7.5,.15,.1],glow);
+    for(const x of[-3.3,3.3])g.box([x,2.6,-9.6],[.14,5.0,.1],edge);
+    for(const z of[-7,0,7])for(const side of[-1,1]){g.box([side*6,6.7,z],[11.4,.25,.3],steel);g.box([side*6,6.54,z],[5.5,.025,.14],glow);}
+    g.box([0,.02,0],[1.1,.1,20],material('#213d4a'));for(let z=-9;z<=9;z+=1)g.box([0,.08,z],[.12,.025,.45],glow);
+    const environmentLength=g.data.length,targets=[];let shipTriangles=0;
+    for(const ship of state.ships){
+      const id=ship.id,position=FLEET_LAYOUT[id];if(!position)continue;
+      const status=ship.equipped?'active':ship.owned?'owned':ship.unlocked?'available':'locked',tint=color(STATUS_COLORS[status]);
+      const bay=new Geometry(), light=material(tint,status==='active'?.5:.2);
+      bay.cylinder([0,.03,0],[0,.3,0],3.75,3.68,steel,32);bay.cylinder([0,.3,0],[0,.35,0],3.55,3.5,dark,32);
+      bay.ring([0,.36,0],3.35,3.41,light,40);
+      if(status==='active')bay.ring([0,.365,0],3.12,3.18,material('#c2e0bd',.35),40);
+      for(const side of[-1,1]){bay.box([side*2.7,.38,0],[.035,.035,4.25],edge);bay.box([side*2.8,.4,2.2],[.4,.04,.2],light);}
+      const config=ship.equipped?activeConfig:configuration({ship,weapon:null,armor:null,skin:null,module:null},state.base);
+      const model=buildShip(config);shipTriangles+=model.data.length/30;
+      bay.append(model,[0,.03,0],.65,0,['locked','available'].includes(status)?mix(tint,color('#0d2435'),status==='locked'?.6:.32):null);
+      if(!ship.owned&&!ship.equipped){
+        for(const x of[-2.8,2.8])for(const z of[-2.6,2.6]){bay.cylinder([x,.36,z],[x,.68,z],.16,.11,steel,8);bay.crystal([x,.8,z],[.1,.18,.1],light);}
+        for(const y of[1.1,1.5,1.9])bay.box([0,y,0],[4.2,.014,.025],light);
+      }
+      bay.box([2.8,.87,2.6],[.65,1.0,.42],steel);bay.box([2.8,1.03,2.83],[.5,.48,.035],dark);
+      if(status==='locked'){
+        bay.box([2.8,1.03,2.87],[.25,.19,.04],light);
+        for(const x of[2.72,2.88])bay.cylinder([x,1.1,2.87],[x,1.27,2.87],.025,.025,light,6);
+        bay.box([2.8,1.27,2.87],[.2,.04,.035],light);
+      }else if(status==='available'){
+        bay.box([2.8,1.1,2.87],[.29,.055,.04],light);bay.box([2.8,1.1,2.87],[.055,.29,.04],light);
+      }else bay.crystal([2.8,1.1,2.88],[.14,.2,.045],light);
+      targets.push(addTarget(g,bay,{id:`ship:${id}`,type:'ship',name:ship.name||id,status,faction:ship.faction||'neutral'},position));
+    }
+    return {data:new Float32Array(g.data),targets,environmentLength,shipTriangles,faction:activeConfig.faction};
   }
 
   function perspective(fov, aspect, near, far, shiftX, shiftY) {
@@ -5252,8 +5791,8 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
     varying float vEmission;
     void main() {
       vec3 n = normalize(vNormal);
-      vec3 key = normalize(vec3(-5.0, 8.0, 6.0) - vPosition);
-      vec3 fill = normalize(vec3(8.0, 5.0, -5.0) - vPosition);
+      vec3 key = normalize(vec3(-12.0, 22.0, 18.0) - vPosition);
+      vec3 fill = normalize(vec3(16.0, 15.0, -18.0) - vPosition);
       vec3 view = normalize(uEye - vPosition);
       float diffuse = max(dot(n, key), 0.0);
       float diffuseFill = max(dot(n, fill), 0.0);
@@ -5261,7 +5800,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       vec3 lit = vColor * (vec3(0.25, 0.30, 0.32) + diffuse * vec3(0.76, 0.77, 0.69) + diffuseFill * vec3(0.24, 0.36, 0.44));
       lit += specular * vec3(0.72, 0.86, 0.79);
       lit += vColor * vEmission * (0.90 + 0.06 * sin(uTime * 1.7));
-      float fog = clamp(1.0 - exp(-length(uEye - vPosition) * 0.014), 0.0, 0.72);
+      float fog = clamp(1.0 - exp(-length(uEye - vPosition) * 0.006), 0.0, 0.72);
       lit = mix(lit, vec3(0.027, 0.052, 0.064), fog);
       gl_FragColor = vec4(pow(clamp(lit, 0.0, 1.0), vec3(0.90)), 1.0);
     }
@@ -5315,7 +5854,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       for (let i = 0; i < vertices.length; i += STRIDE * 3) {
         const points = [0, 1, 2].map(n => Array.from(vertices.slice(i + n * STRIDE, i + n * STRIDE + 3)));
         const normal = Array.from(vertices.slice(i + 3, i + 6)), center = centerOf(points), albedo = Array.from(vertices.slice(i + 6, i + 9)), emission = vertices[i + 9];
-        const key = Math.max(0, dot(normal, unit(sub([-5, 8, 6], center)))), fill = Math.max(0, dot(normal, unit(sub([8, 5, -5], center))));
+        const key = Math.max(0, dot(normal, unit(sub([-12, 22, 18], center)))), fill = Math.max(0, dot(normal, unit(sub([16, 15, -18], center))));
         const illumination = [.25 + key * .76 + fill * .24, .30 + key * .77 + fill * .36, .32 + key * .69 + fill * .44];
         this.faces.push({ points, normal, center, lit: albedo.map((value, channel) => value * (illumination[channel] + emission * .93)) });
       }
@@ -5343,7 +5882,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       visible.sort((a, b) => b.depth - a.depth);
       ctx.lineWidth = .4;
       for (const entry of visible) {
-        const { face, points } = entry, fog = clamp(1 - Math.exp(-Math.hypot(...sub(camera.eye, face.center)) * .014), 0, .72);
+        const { face, points } = entry, fog = clamp(1 - Math.exp(-Math.hypot(...sub(camera.eye, face.center)) * .006), 0, .72);
         const rgb = face.lit.map((value, i) => Math.round(Math.pow(clamp(value * (1 - fog) + [.027, .052, .064][i] * fog, 0, 1), .9) * 255));
         ctx.fillStyle = ctx.strokeStyle = `rgb(${rgb.join(',')})`;
         ctx.beginPath();
@@ -5354,11 +5893,54 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
     destroy() { this.faces = []; }
   }
 
+  function normalizeState(input) {
+    const catalog=window.DeriveContent||{},fallbackShips=[
+      {id:'scout',name:'Éclaireur',faction:'neutral',dockLevel:0,visual:{shape:'scout'}},
+      {id:'vanguard',name:'Avant-garde',faction:'terran',dockLevel:1,visual:{shape:'gunship',scale:1.12}},
+      {id:'swarm',name:'Symbiote',faction:'zerg',dockLevel:2,visual:{shape:'organic',scale:1.06}},
+      {id:'oracle',name:'Oracle',faction:'protoss',dockLevel:3,visual:{shape:'interceptor',scale:1.04}},
+    ];
+    const definitions=Array.isArray(catalog.ships)&&catalog.ships.length===4?catalog.ships:fallbackShips;
+    const supplied=Array.isArray(input.ships)?input.ships:[];
+    const loadout=input.loadout||{ship:definitions[0],weapon:catalog.gear?.find(item=>item.id==='pulse'),armor:catalog.gear?.find(item=>item.id==='flight'),skin:catalog.skins?.[0],module:null};
+    const base=configuration(loadout,input.base).base;
+    const owned=Array.isArray(input.fleet?.owned)?new Set(input.fleet.owned):new Set(supplied.length?supplied.filter(ship=>ship.owned).map(ship=>ship.id):['scout']);
+    const equipped=input.fleet?.equipped||supplied.find(ship=>ship.equipped)?.id||loadout.ship?.id||'scout';
+    const ships=definitions.map(definition=>{
+      const ship={...definition,...supplied.find(item=>item.id===definition.id)};
+      return {...ship,owned:owned.has(ship.id),equipped:owned.has(ship.id)&&equipped===ship.id,unlocked:typeof ship.unlocked==='boolean'?ship.unlocked:base.dock>=finite(ship.dockLevel)};
+    });
+    return {loadout,base,fleet:{owned:[...owned],equipped},ships,buildings:Array.isArray(input.buildings)?input.buildings:catalog.base||[],resources:input.resources||{}};
+  }
+  function defaultCamera(view) { return view==='base'?{yaw:-.58,pitch:.72,distance:56,target:[0,1.3,0],focus:null}:{yaw:-.4,pitch:.66,distance:36,target:[0,1.35,0],focus:null}; }
+  // Möller–Trumbore against visible triangle fronts. This also handles real
+  // environment occlusion: a hangar wall can block a ship behind it.
+  function rayGeometry(vertices, origin, direction) {
+    let nearest=Infinity,index=-1;
+    for(let i=0;i<vertices.length;i+=STRIDE*3){
+      const ax=vertices[i],ay=vertices[i+1],az=vertices[i+2];
+      const e1x=vertices[i+10]-ax,e1y=vertices[i+11]-ay,e1z=vertices[i+12]-az;
+      const e2x=vertices[i+20]-ax,e2y=vertices[i+21]-ay,e2z=vertices[i+22]-az;
+      const px=direction[1]*e2z-direction[2]*e2y,py=direction[2]*e2x-direction[0]*e2z,pz=direction[0]*e2y-direction[1]*e2x;
+      const det=e1x*px+e1y*py+e1z*pz;if(det<=1e-8)continue;
+      const tx=origin[0]-ax,ty=origin[1]-ay,tz=origin[2]-az,u=(tx*px+ty*py+tz*pz)/det;if(u<0||u>1)continue;
+      const qx=ty*e1z-tz*e1y,qy=tz*e1x-tx*e1z,qz=tx*e1y-ty*e1x;
+      const v=(direction[0]*qx+direction[1]*qy+direction[2]*qz)/det;if(v<0||u+v>1)continue;
+      const distance=(e2x*qx+e2y*qy+e2z*qz)/det;
+      if(distance>.01&&distance<nearest){nearest=distance;index=i;}
+    }
+    return {index,distance:nearest};
+  }
+
   class DeriveHangar3D {
-    constructor(canvas) {
+    constructor(canvas, {onSelect, onViewChange} = {}) {
       if (!canvas || typeof canvas.getContext !== 'function') throw new TypeError('DeriveHangar3D requires a canvas');
       this.canvas = canvas; this.active = false; this.destroyed = false; this._raf = 0; this._dirty = true; this._lastDraw = 0; this._lastTime = 0; this._time = 0;
-      this.yaw = -.62; this.pitch = .36; this.distance = 18.5; this.width = 1; this.height = 1; this._velocity = [0, 0]; this._pointer = null;
+      this.onSelect=typeof onSelect==='function'?onSelect:null;this.onViewChange=typeof onViewChange==='function'?onViewChange:null;
+      this.view='base';this._views={base:defaultCamera('base'),hangar:defaultCamera('hangar')};
+      this._selection={base:null,hangar:null};this._cache=new Map();this._input={};this._initializing=true;this._viewDirty=true;
+      Object.assign(this,copy(this._views.base));
+      this.width = 1; this.height = 1; this._velocity = [0, 0]; this._pointer = null;
       this._motionQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
       this.reducedMotion = Boolean(this._motionQuery?.matches);
       let gl = null;
@@ -5375,7 +5957,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       this.canvas.style.touchAction = 'none';
       this._handlers = {
         pointerdown: event => this._pointerDown(event), pointermove: event => this._pointerMove(event),
-        pointerup: event => this._pointerUp(event), pointercancel: event => this._pointerUp(event),
+        pointerup: event => this._pointerUp(event), pointercancel: event => this._pointerUp(event, true),
         wheel: event => { if (!this.active) return; event.preventDefault(); this.zoom(clamp(event.deltaY / 110, -3, 3)); },
         contextmenu: event => { if (this.active) event.preventDefault(); },
         webglcontextlost: event => { event.preventDefault(); this._contextLost = true; this._stopFrame(); this._pointer = null; this._velocity = [0, 0]; },
@@ -5389,7 +5971,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       this._motionQuery?.addEventListener?.('change', this._motionHandler);
       if (typeof ResizeObserver !== 'undefined') { this._observer = new ResizeObserver(this._resizeHandler); this._observer.observe(this.canvas); }
       this._frame = time => this._tick(time);
-      this.setLoadout(null, null); this.resize();
+      this.setBaseState({}); this.resize();this._initializing=false;
     }
 
     _softwareAfterFailure(canvas) {
@@ -5407,63 +5989,148 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
 
     setLoadout(loadout, baseState) {
       if (this.destroyed) return;
-      const config = configuration(loadout, baseState), signature = JSON.stringify(config);
-      if (signature === this._signature) return;
-      this._signature = signature; this._config = config;
-      const environmentSignature = JSON.stringify(config.base);
-      if (environmentSignature !== this._environmentSignature) { this._environment = buildEnvironment(config.base); this._environmentSignature = environmentSignature; }
-      const ship = buildShip(config);
-      this._vertices = new Float32Array(this._environment.data.length + ship.data.length);
-      this._vertices.set(this._environment.data); this._vertices.set(ship.data, this._environment.data.length);
-      this.geometryStats = { triangles: this._vertices.length / STRIDE / 3, shipTriangles: ship.data.length / STRIDE / 3, faction: config.faction };
-      this._renderer.setGeometry(this._vertices); this._invalidate();
+      const current=this._input.fleet||{owned:['scout'],equipped:'scout'},id=loadout?.ship?.id||current.equipped;
+      this.setBaseState({loadout,base:baseState,fleet:{...current,equipped:id,owned:[...new Set([...(current.owned||[]),id])]}});
+    }
+
+    setBaseState(state = {}) {
+      if(this.destroyed||!state||typeof state!=='object')return;
+      this._input={...this._input,...copy(state)};this._state=normalizeState(this._input);
+      this._config=configuration(this._state.loadout,this._state.base);
+      this._rebuild();
+    }
+
+    _rebuild() {
+      const state=this._state,config=this._config;
+      const signature=JSON.stringify([this.view,config,this.view==='hangar'?state.ships.map(ship=>[ship.id,ship.name,ship.visual,ship.owned,ship.equipped,ship.unlocked]):state.buildings.map(item=>[item.id,item.name])]);
+      let entry=this._cache.get(signature);
+      if(!entry){entry=this.view==='base'?buildColony(state,config):buildFleet(state,config);this._cache.set(signature,entry);if(this._cache.size>4)this._cache.delete(this._cache.keys().next().value);}
+      this._signature=signature;
+      const selected=this._selection[this.view],key=`${signature}|${selected||''}`;
+      if(key===this._displaySignature)return;
+      this._displaySignature=key;this._sceneEntry=entry;this._targets=entry.targets;
+      const indicator=new Geometry(),target=entry.targets.find(item=>item.id===selected);
+      if(target){
+        const {min,max}=target.bounds,x=(min[0]+max[0])/2,z=(min[2]+max[2])/2,radius=Math.max(max[0]-min[0],max[2]-min[2])*.51;
+        const gold=material('#ffe0a2',.55),y=Math.max(.4,min[1]+.05);
+        indicator.ring([x,y,z],radius,radius+.07,gold,48);
+        for(const sx of[-1,1])for(const sz of[-1,1]){
+          const corner=[x+sx*radius*.73,y,z+sz*radius*.73];
+          pipe(indicator,corner,add(corner,[0,.75,0]),.035,gold);
+          pipe(indicator,corner,add(corner,[-sx*.38,0,0]),.035,gold);
+          pipe(indicator,corner,add(corner,[0,0,-sz*.38]),.035,gold);
+        }
+      }
+      this._vertices=new Float32Array(entry.data.length+indicator.data.length);this._vertices.set(entry.data);this._vertices.set(indicator.data,entry.data.length);
+      this._environment={data:this._vertices.subarray(0,entry.environmentLength)};
+      this.geometryStats={view:this.view,triangles:this._vertices.length/30,shipTriangles:entry.shipTriangles,faction:entry.faction,targetCount:entry.targets.length,selectedTarget:selected,cacheEntries:this._cache.size,ships:this.view==='hangar'?4:1,buildings:this.view==='base'?5:0};
+      this._renderer.setGeometry(this._vertices);this._invalidate(true);
+    }
+
+    setView(view) {
+      if(this.destroyed||!['base','hangar'].includes(view))return false;
+      if(this.view===view)return true;
+      this._views[this.view]={yaw:this.yaw,pitch:this.pitch,distance:this.distance,target:this.target.slice(),focus:this.focus};
+      this.view=view;Object.assign(this,copy(this._views[view]));this._velocity=[0,0];this._pointer=null;this._rebuild();return true;
+    }
+
+    selectTarget(id, {focus=false} = {}) {
+      if(this.destroyed)return false;
+      if(id===null){this._selection[this.view]=null;this._rebuild();return true;}
+      const target=this._targets.find(item=>item.id===id);if(!target)return false;
+      this._selection[this.view]=id;this._rebuild();if(focus)this.focusTarget(id);
+      const result=this.projectTargets().find(item=>item.id===id);if(this.onSelect)this.onSelect(result);return true;
+    }
+
+    focusTarget(id) {
+      if(this.destroyed)return false;
+      const target=this._targets.find(item=>item.id===id);if(!target)return false;
+      const {min,max}=target.bounds,radius=Math.max(max[0]-min[0],max[1]-min[1],max[2]-min[2])*.5;
+      this.target=[(min[0]+max[0])/2,(min[1]+max[1])/2,(min[2]+max[2])/2];
+      this.distance=Math.max(14,radius*3.6);this.pitch=Math.max(.45,this.pitch);this.focus=id;this._velocity=[0,0];this._invalidate(true);return true;
+    }
+
+    getTargets() {return this.projectTargets();}
+
+    projectTargets() {
+      if(this.destroyed||!this._targets)return[];
+      const matrix=this._camera().matrix;
+      return this._targets.map(target=>{
+        const p=project(matrix,target.position),visible=p[3]>.12&&p[2]<1&&Math.abs(p[0])<=1&&Math.abs(p[1])<=1;
+        const result={id:target.id,type:target.type,name:target.name,status:target.status,selected:this._selection[this.view]===target.id,position:target.position.slice(),screen:{x:(p[0]+1)*this.width*.5,y:(1-p[1])*this.height*.5,visible}};
+        if(target.level!==undefined)result.level=target.level;if(target.faction)result.faction=target.faction;return result;
+      });
+    }
+
+    _pickAt(x,y) {
+      if(x<0||y<0||x>this.width||y>this.height)return null;
+      const camera=this._camera(),back=unit(sub(camera.eye,camera.target)),right=unit(cross([0,1,0],back)),up=cross(back,right),f=1/Math.tan(Math.PI/8);
+      const dx=((x/this.width*2-1)-camera.shiftX)*camera.aspect/f,dy=((1-y/this.height*2)-camera.shiftY)/f;
+      const direction=unit(add(add(mul(right,dx),mul(up,dy)),mul(back,-1))),hit=rayGeometry(this._sceneEntry.data,camera.eye,direction);
+      if(hit.index<0)return null;
+      return this._targets.find(target=>hit.index>=target.start&&hit.index<target.end)||null;
     }
 
     setActive(value) {
       if (this.destroyed) return;
       this.active = Boolean(value);
-      if (this.active && !this._contextLost) { this.resize(); this._lastTime = 0; this._dirty = true; this._requestFrame(); }
+      if (this.active && !this._contextLost) { this.resize(); this._lastTime = 0; this._dirty = true; this._viewDirty=true;this._requestFrame(); }
       else { this._stopFrame(); this._pointer = null; this._velocity = [0, 0]; }
     }
 
-    resetView() { if (this.destroyed) return; this.yaw = -.62; this.pitch = .36; this.distance = 18.5; this._velocity = [0, 0]; this._invalidate(); }
-    rotate(deltaYaw, deltaPitch = 0) { if (this.destroyed) return; this.yaw = (this.yaw + finite(deltaYaw)) % TAU; this.pitch = clamp(this.pitch + finite(deltaPitch), .09, 1.15); this._invalidate(); }
-    zoom(delta) { if (this.destroyed) return; this.distance = clamp(this.distance * Math.exp(clamp(finite(delta), -8, 8) * .12), 10.5, 34); this._invalidate(); }
+    resetView() { if (this.destroyed) return; Object.assign(this,defaultCamera(this.view)); this._velocity = [0, 0]; this._invalidate(true); }
+    rotate(deltaYaw, deltaPitch = 0) { if (this.destroyed) return; this.yaw = (this.yaw + finite(deltaYaw)) % TAU; this.pitch = clamp(this.pitch + finite(deltaPitch), .14, 1.2); this._invalidate(true); }
+    zoom(delta) { if (this.destroyed) return; this.distance = clamp(this.distance * Math.exp(clamp(finite(delta), -8, 8) * .12), this.view==='base'?12:10.5, this.view==='base'?100:72); this._invalidate(true); }
 
     resize() {
       if (this.destroyed) return;
       const rect = this.canvas.getBoundingClientRect();
       const width = Math.max(1, finite(rect.width, 0) || this.canvas.clientWidth || window.innerWidth || 1), height = Math.max(1, finite(rect.height, 0) || this.canvas.clientHeight || window.innerHeight || 1);
       const dpr = Math.min(finite(window.devicePixelRatio, 1), this._software ? 1.25 : width < 700 ? 1.5 : 2);
-      this.width = width; this.height = height;
+      const changed=this.width!==width||this.height!==height;this.width = width; this.height = height;
       const pixelWidth = Math.max(1, Math.round(width * dpr)), pixelHeight = Math.max(1, Math.round(height * dpr));
       if (this.canvas.width !== pixelWidth || this.canvas.height !== pixelHeight) { this.canvas.width = pixelWidth; this.canvas.height = pixelHeight; this._dirty = true; }
-      this._invalidate();
+      this._invalidate(changed);
     }
 
     _camera() {
-      const aspect = this.width / this.height, distance = this.distance * (aspect < .9 ? Math.pow(.9 / aspect, .62) : 1);
-      const target = [0, 1.65, .15], cosPitch = Math.cos(this.pitch);
+      const aspect = this.width / this.height, compactLandscape=this.width<=700&&this.height<=540&&aspect>1.3;
+      const distance = this.distance * (aspect < .9 ? .9 / aspect : 1) * (compactLandscape&&this.view==='hangar'&&!this.focus?1.22:1);
+      const target = this.target, cosPitch = Math.cos(this.pitch);
       const eye = add(target, [Math.sin(this.yaw) * cosPitch * distance, Math.sin(this.pitch) * distance, Math.cos(this.yaw) * cosPitch * distance]);
-      const projection = perspective(Math.PI / 4, aspect, .12, 100, this.width > 1000 ? .14 : 0, this.width < 700 ? .14 : .07);
-      return { eye, matrix: matrixMultiply(projection, lookAt(eye, target)) };
+      const shiftX=compactLandscape?-.08:this.width>1000?.10:0,shiftY=this.width<700?.14:.07;
+      const projection = perspective(Math.PI / 4, aspect, .12, 400, shiftX, shiftY);
+      return { eye, target,aspect,shiftX,shiftY,matrix: matrixMultiply(projection, lookAt(eye, target)) };
     }
 
     _pointerDown(event) {
       if (!this.active || this._pointer || event.button > 0) return;
-      event.preventDefault(); this._pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, time: performance.now() }; this._velocity = [0, 0];
+      event.preventDefault(); this._pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, startX:event.clientX,startY:event.clientY,moved:false,time: performance.now() }; this._velocity = [0, 0];
       try { this.canvas.setPointerCapture(event.pointerId); } catch (_) {}
     }
     _pointerMove(event) {
       if (!this.active || this._pointer?.id !== event.pointerId) return;
       event.preventDefault(); const now = performance.now(), dx = event.clientX - this._pointer.x, dy = event.clientY - this._pointer.y;
+      if(Math.hypot(event.clientX-this._pointer.startX,event.clientY-this._pointer.startY)>6)this._pointer.moved=true;
+      if(!this._pointer.moved)return;
       const dt = Math.max(.012, Math.min(.09, (now - this._pointer.time) / 1000));
       this.rotate(-dx * .006, dy * .0045);
       this._velocity = this.reducedMotion ? [0, 0] : [clamp(-dx * .006 / dt, -2, 2), clamp(dy * .0045 / dt, -1, 1)];
       Object.assign(this._pointer, { x: event.clientX, y: event.clientY, time: now });
     }
-    _pointerUp(event) { if (this._pointer?.id !== event.pointerId) return; this._pointer = null; try { this.canvas.releasePointerCapture(event.pointerId); } catch (_) {} this._invalidate(); }
-    _invalidate() { this._dirty = true; if (this.active && !this._contextLost) this._requestFrame(); }
+    _pointerUp(event, cancelled=false) {
+      if (this._pointer?.id !== event.pointerId) return;
+      const pointer=this._pointer;this._pointer = null; try { this.canvas.releasePointerCapture(event.pointerId); } catch (_) {}
+      if(cancelled)this._velocity=[0,0];
+      const x=finite(event.clientX,pointer.x),y=finite(event.clientY,pointer.y);
+      if(!cancelled&&!pointer.moved&&Math.hypot(x-pointer.startX,y-pointer.startY)<=6){
+        const rect=this.canvas.getBoundingClientRect(),target=this._pickAt(x-finite(rect.left),y-finite(rect.top));
+        if(target)this.selectTarget(target.id);
+      }
+      this._invalidate();
+    }
+    _invalidate(viewChanged=false) { this._dirty = true;this._viewDirty=this._viewDirty||viewChanged;if (this.active && !this._contextLost) this._requestFrame();else this._notifyView(); }
+    _notifyView(){if(!this._viewDirty||this._initializing||this.destroyed)return;this._viewDirty=false;if(typeof this.onViewChange==='function')this.onViewChange(this);}
     _requestFrame() { if (!this._raf && !this.destroyed && this.active && !document.hidden && !this._contextLost) this._raf = requestAnimationFrame(this._frame); }
     _stopFrame() { if (this._raf) cancelAnimationFrame(this._raf); this._raf = 0; }
     _tick(time) {
@@ -5475,12 +6142,13 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       const moving = !this._pointer && Math.hypot(...this._velocity) > .005;
       if (moving) {
         this.yaw = (this.yaw + this._velocity[0] * dt) % TAU;
-        this.pitch = clamp(this.pitch + this._velocity[1] * dt, .09, 1.15);
-        this._velocity = this._velocity.map(value => value * Math.exp(-5.5 * dt)); this._dirty = true;
+        this.pitch = clamp(this.pitch + this._velocity[1] * dt, .14, 1.2);
+        this._velocity = this._velocity.map(value => value * Math.exp(-5.5 * dt)); this._dirty = true;this._viewDirty=true;
       }
       if (this._dirty || (!this.reducedMotion && (!this._software || time - this._lastDraw >= 1000 / 24))) {
         this._renderer.draw(this._camera(), this._time); this._dirty = false; this._lastDraw = time;
       }
+      this._notifyView();
       // The software path has no animated lighting: it sleeps completely between
       // camera/loadout changes instead of repainting an identical scene at idle.
       if ((!this.reducedMotion && !this._software) || moving || this._dirty) this._requestFrame();
@@ -5502,7 +6170,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       window.removeEventListener('resize', this._resizeHandler); document.removeEventListener('visibilitychange', this._visibilityHandler);
       this._motionQuery?.removeEventListener?.('change', this._motionHandler); this._renderer.destroy();
       if (this._originalCanvas && this.canvas.parentNode) this.canvas.parentNode.replaceChild(this._originalCanvas, this.canvas);
-      this._vertices = new Float32Array(0); this._environment = null;
+      this._vertices = new Float32Array(0); this._environment = null;this._cache.clear();this._targets=[];this._sceneEntry=null;this.onSelect=null;this.onViewChange=null;
     }
   }
 
@@ -5511,7 +6179,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
 
   </script>
   <script>
-/* DÉRIVE V4 — orbital base, loadout, expedition board and local NPC market. */
+/* DÉRIVE V5 — interactive 3D base, four-bay fleet, equipment and NPC market. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -5520,34 +6188,50 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
   const decimal = value => Number(value || 0).toLocaleString('fr-FR', {maximumFractionDigits:2});
   const FACTIONS = {terran:{name:'Terran',color:'#83baff'},zerg:{name:'Zerg',color:'#d2a2ff'},protoss:{name:'Protoss',color:'#f3d288'},neutral:{name:'Frontières',color:'#b7ffd9'}};
   const TITLES = {missions:'Carte des expéditions',inventory:'Ton inventaire',market:'Les négociants',base:'Bastion orbital',fleet:'Vaisseaux d’expédition'};
-  const INTRO = {missions:'Trois fronts. Cinq cibles chacun. Chaque victoire ouvre la mission suivante de sa faction.',inventory:'Équipe une arme et une armure avant le départ. Leurs effets et leurs pièces se retrouvent sur ton vaisseau.',market:'Achète de l’équipement, vends tes pièces en réserve et échange des ressources avec les marchands de la base.',base:'Les installations sont permanentes. Leurs bonus s’appliquent à tes prochains départs.',fleet:'Choisis le châssis de ton expédition. Les armes, l’armure et le skin restent installés lorsque tu changes de vaisseau.'};
+  const INTRO = {missions:'Trois fronts. Cinq cibles chacun. Chaque victoire ouvre la mission suivante de sa faction.',inventory:'Installe une arme, une armure et un module auxiliaire. Les pièces et les drones équipés apparaissent sur ton vaisseau.',market:'44 pièces à découvrir. Achète, vends tes réserves et échange des ressources avec les marchands de la base.',base:'Construis et améliore tes cinq installations. Chaque niveau transforme la base 3D et renforce tes prochains départs.',fleet:'Les quatre vaisseaux occupent chacun une baie. Les docks débloquent leur achat ; les pièces équipées suivent le vaisseau actif.'};
+  const STATUS = {foundation:'À construire',built:'Opérationnel',max:'Niveau maximal',active:'Vaisseau actif',owned:'Acquis · prêt à équiper',available:'Disponible à l’achat',locked:'Verrouillé'};
   const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
   const faction = id => FACTIONS[id] || FACTIONS.neutral;
   const cost = value => ['credits','minerals','gas'].filter(key => value?.[key] > 0).map(key => `${num(value[key])} ${key === 'credits' ? 'CR' : key === 'minerals' ? 'minerais' : 'gaz'}`).join(' · ') || 'Inclus';
   function schematic(kind, race='neutral') {
     const color=faction(race).color;
+    if(kind==='module') return `<svg class="command-schematic" viewBox="0 0 86 82" style="--schematic-color:${color}" aria-hidden="true"><path d="m43 8 24 14v29L43 66 19 51V22Z"/><path d="m43 21 12 7v16l-12 8-12-8V28ZM5 28h14m48 0h14M5 46h14m48 0h14M35 66v10m16-10v10"/><circle cx="43" cy="36" r="5"/></svg>`;
     const shape=kind==='armor'?'<path d="m25 15 18-8 18 8 15 5-9 22-4 32H23l-4-32L10 20Z"/><path d="m28 26 15 7 15-7M43 33v31M26 50h34"/>':kind==='ship'?race==='zerg'?'<path d="m43 6 12 23 25 24-19-4 8 27-26-17-26 17 8-27-19 4 25-24Z"/><path d="m43 17-9 24 9 10 9-10Z"/>':race==='protoss'?'<path d="m43 6 10 26 27 31-23-8-14 17-14-17-23 8 27-31Z"/><path d="m43 18 8 26-8 13-8-13Z"/>':'<path d="m43 5 14 29 21 18v15L53 56 43 70 33 56 8 67V52l21-18Z"/><path d="m37 22 6-7 6 7v25H37Z"/>':'<path d="M9 34h30V22h29v11h10v20H68v11H39V52H9ZM43 22V10h13v12M44 64v12h14V64"/><path d="M17 41h29m9 0h13M23 52v13h11V52"/>';
     return `<svg class="command-schematic" viewBox="0 0 86 82" style="--schematic-color:${color}" aria-hidden="true">${shape}</svg>`;
   }
   function equipmentDetails(item) {
     const s=item.stats || {};
     if(item.kind==='weapon') {
-      const patterns={single:'Tir simple',twin:'Double canon',fan:'Éventail',beam:'Lance énergétique',burst:'Rafale'};
-      return [patterns[s.pattern]||'Canon',s.damageFactor&&`Dégâts ×${decimal(s.damageFactor)}`,s.fireRateFactor&&`Cadence ×${decimal(s.fireRateFactor)}`,s.pierce>0&&`Perforation ${s.pierce}`].filter(Boolean).join(' · ');
+      const patterns={single:'Tir simple',twin:'Double canon',fan:'Éventail',beam:'Lance énergétique',burst:'Rafale',seeker:'Missiles guidés',flak:'Explosion de zone'};
+      return [patterns[s.pattern]||'Canon',s.damageFactor&&`Dégâts ×${decimal(s.damageFactor)}`,s.fireRateFactor&&`Cadence ×${decimal(s.fireRateFactor)}`,s.pierce>0&&`Perforation ${s.pierce}`,s.blastRadius>0&&`Explosion ${s.blastRadius} px`].filter(Boolean).join(' · ');
     }
+    if(item.kind==='module') return [s.damageFactor!==1&&s.damageFactor&&`Dégâts ×${decimal(s.damageFactor)}`,s.cooldownFactor!==1&&s.cooldownFactor&&`Recharge skills ×${decimal(s.cooldownFactor)}`,s.speedFactor!==1&&s.speedFactor&&`Vitesse ×${decimal(s.speedFactor)}`,s.healthBonus>0&&`+${s.healthBonus} coque`,s.shieldHits>0&&`+${s.shieldHits} bouclier`,s.shieldRegen>0&&`Bouclier ${s.shieldRegen} s`,s.regenInterval>0&&`Réparation ${s.regenInterval} s`,s.magnetBonus>0&&`Collecte +${s.magnetBonus} px`,s.droneCount>0&&(s.droneDamage>0?`${s.droneCount} drone${s.droneCount>1?'s':''} · ${decimal(s.droneDamage)} dégâts / ${decimal(s.droneInterval)} s`:'Drone de soutien')].filter(Boolean).join(' · ') || 'Module auxiliaire';
     return [s.healthBonus>0&&`+${s.healthBonus} coque`,s.shieldHits>0&&`${s.shieldHits} bouclier`,s.shieldRegen>0&&`Recharge ${s.shieldRegen} s`,s.regenInterval>0&&`Régénération ${s.regenInterval} s`,s.speedFactor&&s.speedFactor!==1&&`Vitesse ×${decimal(s.speedFactor)}`].filter(Boolean).join(' · ') || 'Coque standard · maniabilité équilibrée';
   }
   class DeriveCommand {
     constructor({game,progression,onRefresh,onToast,onOverlayOpen}) {
       this.game=game;this.profile=progression;this.onRefresh=onRefresh;this.onToast=onToast;this.onOverlayOpen=onOverlayOpen;
-      this.tab='missions';this.filter='all';this.quantity=1;this.signature='';
+      this.tab='missions';this.filter='all';this.quantity=1;this.signature='';this.view='base';this.selectedTarget=null;this.sceneLabels=new Map();
       this.selectedMission=this.profile.getState().selectedMission || 't_ironclad';
       this.dialog=$('command-dialog');this.lastTrigger=null;this.hangar=null;
       if(typeof window.DeriveHangar3D==='function') {
-        try {this.hangar=new window.DeriveHangar3D($('hangar-universe'));}
+        try {this.hangar=new window.DeriveHangar3D($('hangar-universe'),{onSelect:target=>this.onSceneSelect(target),onViewChange:()=>this.updateSceneLabels()});}
         catch(error) {$('hangar-ship-stats').textContent='Le hangar 3D est indisponible sur ce navigateur. Les expéditions restent accessibles.';}
       }
-      document.querySelectorAll('[data-command-open]').forEach(button=>button.addEventListener('click',()=>this.open(button.dataset.commandOpen,button)));
+      document.querySelectorAll('[data-command-open]').forEach(button=>button.addEventListener('click',()=>{
+        if(button.dataset.sceneNav) this.setSceneView(button.dataset.sceneNav);
+        else if(this.open(button.dataset.commandOpen,button)&&button.dataset.gearFilter) {this.filter=button.dataset.gearFilter;this.renderDialog();}
+      }));
+      document.querySelectorAll('button[data-scene-view]').forEach(button=>button.addEventListener('click',()=>this.setSceneView(button.dataset.sceneView)));
+      $('scene-target-select').addEventListener('change',event=>event.target.value?this.selectSceneTarget(event.target.value,true):this.clearSceneSelection());
+      $('scene-inspector-close').addEventListener('click',()=>{this.clearSceneSelection();$('scene-target-select').focus({preventScroll:true});});
+      $('scene-return-button').addEventListener('click',()=>{this.clearSceneSelection();$('start-button').focus({preventScroll:true});});
+      $('scene-focus-button').addEventListener('click',()=>this.hangar?.focusTarget?.(this.selectedTarget));
+      $('scene-primary-action').addEventListener('click',()=>this.applySceneAction());
+      $('scene-secondary-action').addEventListener('click',()=>{
+        if(this.selectedTarget==='building:dock') this.setSceneView('hangar');
+        else this.open(this.selectedTarget?.startsWith('ship:')?'fleet':'base',$('scene-secondary-action'));
+      });
       document.querySelectorAll('[data-command-tab]').forEach(button=>button.addEventListener('click',()=>{this.tab=button.dataset.commandTab;this.filter='all';this.renderDialog();}));
       $('command-close-button').addEventListener('click',()=>this.dialog.close());
       $('command-return-button').addEventListener('click',()=>this.dialog.close());
@@ -5570,14 +6254,15 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       this.onOverlayOpen?.();this.renderDialog();
       if(!this.dialog.open) this.dialog.showModal();
       this.hangar?.setActive(false);
+      this.updateSceneLabels();
       $('command-close-button').focus({preventScroll:true});
       return true;
     }
-    syncProfile() {this.selectedMission=this.profile.getState().selectedMission || 't_ironclad';this.signature='';this.render(this.game.getState(),true);}
+    syncProfile() {this.selectedMission=this.profile.getState().selectedMission || 't_ironclad';this.signature='';this.clearSceneSelection();this.render(this.game.getState(),true);}
     selectMission(id) {
-      if(id==='classic') {this.selectedMission='classic';this.render(this.game.getState(),true);return {ok:true,reason:'Campagne Frontières sélectionnée.'};}
+      if(id==='classic') {this.selectedMission='classic';this.clearSceneSelection();this.render(this.game.getState(),true);return {ok:true,reason:'Campagne Frontières sélectionnée.'};}
       const result=this.profile.selectMission(id);
-      if(result.ok) {this.selectedMission=id;this.render(this.game.getState(),true);}
+      if(result.ok) {this.selectedMission=id;this.clearSceneSelection();this.render(this.game.getState(),true);}
       return result;
     }
     nextMission(id) {const catalog=this.profile.getMissionCatalog();return catalog.find(entry=>entry.prerequisite===id&&entry.unlocked) || null;}
@@ -5586,6 +6271,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       if(!menu&&this.dialog.open) this.dialog.close();
       const active=menu&&!document.querySelector('dialog[open]')&&!document.hidden;
       if(this.hangar&&this.hangar.active!==active) this.hangar.setActive(active);
+      $('scene-label-layer').hidden=!active;
       if(!menu) return;
       const profile=this.profile.getState();
       const signature=JSON.stringify([profile,this.selectedMission]);
@@ -5593,15 +6279,17 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       this.signature=signature;
       const loadout=this.profile.getLoadout();
       const modifiers=loadout.modifiers || this.profile.getModifiers();
-      this.hangar?.setLoadout(loadout,profile.base);
+      if(this.hangar?.setBaseState) this.hangar.setBaseState({loadout,base:profile.base,fleet:profile.fleet,ships:this.profile.getShipCatalog(),buildings:this.profile.getBaseCatalog(),resources:{credits:profile.credits,...profile.resources}});
+      else this.hangar?.setLoadout(loadout,profile.base);
       $('menu-minerals').textContent=num(profile.resources.minerals);
       $('menu-gas').textContent=num(profile.resources.gas);
       $('menu-wallet').textContent=num(profile.credits);
       $('hangar-ship-name').textContent=loadout.ship.name;
-      $('hangar-ship-faction').textContent=`${faction(loadout.ship.faction).name.toUpperCase()} · VAISSEAU D’EXPÉDITION`;
+      $('hangar-ship-faction').textContent=`${faction(loadout.ship.faction).name.toUpperCase()} · VAISSEAU ACTIF`;
       $('hangar-ship-stats').textContent=`${modifiers.maxHealth} coque · ${modifiers.shieldMax || 0} bouclier · puissance ×${decimal(modifiers.damage)}`;
       $('hangar-weapon-name').textContent=loadout.weapon.name;
       $('hangar-armor-name').textContent=loadout.armor.name;
+      $('hangar-module-name').textContent=loadout.module?.name || 'Auxiliaire libre';
       const total=Object.values(profile.base).reduce((sum,value)=>sum+value,0);
       $('base-level-summary').textContent=`Base · ${total} / 15`;
       $('base-level-fill').style.width=`${total/15*100}%`;
@@ -5618,7 +6306,107 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       $('selected-boss-name').textContent=classic?'Gardien · Matriarche · Léviathan':selected.bossName;
       $('selected-mission-reward').textContent=classic?'Crédits et anciens skins':`${num(selected.credits)} CR · matériaux${selected.completed?'':' · équipement'}`;
       $('start-button').disabled=!classic&&!selected?.unlocked;
+      this.renderSceneControls();this.renderInspector();this.updateSceneLabels();
       if(this.dialog.open) this.renderDialog();
+    }
+    setSceneView(view) {
+      if(this.game.getState().mode!=='menu'||document.querySelector('dialog[open]')) return false;
+      this.view=view==='hangar'?'hangar':'base';this.selectedTarget=null;
+      this.hangar?.setView?.(this.view);this.hangar?.selectTarget?.(null);
+      $('scene-notice').textContent='';this.render(this.game.getState(),true);
+      $('scene-announcement').textContent=this.view==='base'?'Vue de la base : cinq installations à construire et à améliorer.':'Vue du hangar : quatre vaisseaux, acquis et verrouillés, dans leurs baies.';
+      return true;
+    }
+    sceneCatalog() {
+      return this.view==='base'?this.profile.getBaseCatalog().map(item=>({...item,targetId:`building:${item.id}`,status:item.level===0?'foundation':item.level>=item.maxLevel?'max':'built'})):this.profile.getShipCatalog().map(item=>({...item,targetId:`ship:${item.id}`,status:item.equipped?'active':item.owned?'owned':item.unlocked?'available':'locked'}));
+    }
+    selectSceneTarget(id,focus=false) {
+      if(this.game.getState().mode!=='menu'||document.querySelector('dialog[open]')) return;
+      const target=this.sceneCatalog().find(item=>item.targetId===id);
+      if(!target) return;
+      if(this.hangar?.selectTarget) this.hangar.selectTarget(id,{focus});
+      else this.onSceneSelect({id,name:target.name,status:target.status});
+    }
+    onSceneSelect(target) {
+      if(!target||this.game.getState().mode!=='menu'||document.querySelector('dialog[open]')) return;
+      this.selectedTarget=target.id;$('scene-notice').textContent='';
+      $('scene-target-select').value=target.id;this.renderInspector();this.updateSceneLabels();
+      $('scene-announcement').textContent=`${target.name}. ${STATUS[target.status]||''}. Détails et actions dans le panneau d’inspection.`;
+    }
+    clearSceneSelection() {
+      this.selectedTarget=null;this.hangar?.selectTarget?.(null);
+      $('scene-target-select').value='';$('scene-notice').textContent='';
+      this.renderInspector();this.updateSceneLabels();
+    }
+    renderSceneControls() {
+      $('intro').dataset.sceneView=this.view;
+      $('game-title').textContent=this.view==='base'?'La base.':'Le hangar.';
+      document.querySelectorAll('button[data-scene-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.sceneView===this.view)));
+      document.querySelectorAll('[data-scene-nav]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.sceneNav===this.view)));
+      $('scene-target-label').textContent=this.view==='base'?'Inspecter une installation':'Inspecter une baie';
+      $('scene-view-hint').textContent=this.view==='base'?'Clique sur un bâtiment pour construire ou améliorer. Glisse pour orbiter.':'Les silhouettes signalent les vaisseaux à acquérir. Clique sur une baie pour voir ses conditions.';
+      $('hangar-universe').setAttribute('aria-label',`${this.view==='base'?'Base orbitale : cinq installations en trois dimensions.':'Hangar : quatre baies et leurs vaisseaux en trois dimensions.'} Clique pour inspecter, glisse pour tourner, molette pour zoomer. Utilise aussi le sélecteur au clavier.`);
+      const options='<option value="">Vue d’ensemble</option>'+this.sceneCatalog().map(item=>`<option value="${item.targetId}">${escape(item.name)} · ${this.view==='base'?`N${item.level} / ${item.maxLevel}`:STATUS[item.status]}</option>`).join('');
+      if(options!==this.sceneOptions) {$('scene-target-select').innerHTML=options;this.sceneOptions=options;}
+      $('scene-target-select').value=this.selectedTarget || '';
+    }
+    updateSceneLabels() {
+      const layer=$('scene-label-layer');if(!layer) return;
+      const active=this.game.getState().mode==='menu'&&!document.querySelector('dialog[open]')&&!document.hidden;
+      layer.hidden=!active;if(!this.hangar?.projectTargets) return;
+      const targets=this.hangar.projectTargets();const present=new Set();
+      for(const target of targets) {
+        present.add(target.id);let button=this.sceneLabels.get(target.id);
+        if(!button) {button=document.createElement('button');button.className='scene-target-label';button.dataset.targetId=target.id;button.addEventListener('click',()=>this.selectSceneTarget(target.id));this.sceneLabels.set(target.id,button);layer.appendChild(button);}
+        button.hidden=!target.screen?.visible;button.dataset.status=target.status;
+        button.classList.toggle('selected',this.selectedTarget===target.id);button.setAttribute('aria-pressed',String(this.selectedTarget===target.id));
+        const label=`${target.name}${target.type==='building'?` · N${target.level || 0}`:''}`;
+        const markup=`<strong>${escape(label)}</strong><small>${escape(STATUS[target.status]||'Inspecter')}</small>`;
+        if(button._sceneMarkup!==markup) {button.innerHTML=markup;button._sceneMarkup=markup;}
+        button.setAttribute('aria-label',`${label}. ${STATUS[target.status]||''}. Inspecter.`);
+        if(target.screen) {button.style.left=`${Math.round(target.screen.x)}px`;button.style.top=`${Math.round(target.screen.y)}px`;}
+      }
+      for(const [id,button] of this.sceneLabels) if(!present.has(id)) {button.remove();this.sceneLabels.delete(id);}
+    }
+    renderInspector() {
+      const item=this.sceneCatalog().find(entry=>entry.targetId===this.selectedTarget);
+      const panel=$('scene-inspector');panel.hidden=!item;$('departure-panel').hidden=Boolean(item);
+      if(!item) return;
+      const isBuilding=this.selectedTarget.startsWith('building:');const state=this.profile.getState();
+      $('scene-wallet').textContent=`${num(state.credits)} CR · ${num(state.resources.minerals)} minerais · ${num(state.resources.gas)} gaz`;
+      $('scene-inspector-kind').textContent=isBuilding?'INSTALLATION DE LA BASE':`${faction(item.faction).name.toUpperCase()} · VAISSEAU`;
+      $('scene-inspector-title').textContent=item.name;
+      $('scene-inspector-description').textContent=item.description;
+      $('scene-inspector-status').textContent=`${STATUS[item.status]}${isBuilding?` · niveau ${item.level} / ${item.maxLevel}`:''}`;
+      $('scene-inspector-status').dataset.status=item.status;
+      const action=$('scene-primary-action');action.dataset.itemId=item.id;
+      if(isBuilding) {
+        const definition=window.DeriveContent.base.find(entry=>entry.id===item.id);
+        $('scene-inspector-stats').textContent=item.effect||'Installation à construire.';
+        $('scene-next-effect').textContent=item.level<item.maxLevel?`Niveau suivant : ${definition?.effects?.[item.level+1]||'Bonus renforcés.'}`:'Tous les modules de cette installation sont construits.';
+        $('scene-inspector-cost').textContent=item.owned?'Installation au maximum':`Coût : ${cost(item.cost)}`;
+        action.dataset.method='upgradeBase';action.disabled=item.owned||!item.affordable;
+        action.textContent=item.owned?'Niveau maximum':!item.affordable?'Ressources insuffisantes':item.level===0?'Construire l’installation':'Améliorer au niveau '+(item.level+1);
+        $('scene-secondary-action').textContent=item.id==='dock'?'Entrer dans le hangar':'Gérer les installations';
+      } else {
+        $('scene-inspector-stats').textContent=`Puissance ×${decimal(item.stats.damageFactor||1)} · vitesse ×${decimal(item.stats.speedFactor||1)} · +${item.stats.healthBonus||0} coque · +${item.stats.shieldBonus||0} bouclier`;
+        $('scene-next-effect').textContent=!item.unlocked?item.requirement:item.equipped?'Ton arme, ton armure, ton module et ton skin sont montés sur ce vaisseau.':item.owned?'Châssis acquis. L’activer transfère ton équipement sur ce vaisseau.':'Le châssis est débloqué. Achète-le pour l’ajouter à ta flotte.';
+        $('scene-inspector-cost').textContent=item.owned?'Vaisseau acquis':`Prix : ${cost(item.cost)}`;
+        action.dataset.method=item.owned?'equipShip':'buyShip';action.disabled=item.equipped||!item.owned&&(!item.unlocked||!item.affordable);
+        action.textContent=item.equipped?'Vaisseau actif':item.owned?'Activer ce vaisseau':!item.unlocked?'Améliorer les docks':!item.affordable?'Ressources insuffisantes':'Acquérir le vaisseau';
+        $('scene-secondary-action').textContent='Ouvrir le catalogue';
+      }
+    }
+    applySceneAction() {
+      const button=$('scene-primary-action');
+      if(button.disabled||this.game.getState().mode!=='menu'||document.querySelector('dialog[open]')) return;
+      const {method,itemId}=button.dataset;
+      if(!['upgradeBase','buyShip','equipShip'].includes(method)) return;
+      const result=this.profile[method](itemId);
+      if(result.ok) {this.signature='';this.onRefresh?.();this.render(this.game.getState(),true);}
+      $('scene-notice').textContent=result.reason||(result.ok?'Opération effectuée.':'Opération impossible.');
+      if(result.ok) this.onToast?.(result.reason||'Base mise à jour.');
+      if(button.disabled) $('scene-inspector-title').focus({preventScroll:true});
     }
     renderDialog() {
       if(!this.profile.getGearCatalog) return;
@@ -5628,7 +6416,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       document.querySelectorAll('[data-command-tab]').forEach(button=>{const selected=button.dataset.commandTab===this.tab;button.setAttribute('aria-pressed',String(selected));button.classList.toggle('selected',selected);});
       let filters='';
       if(this.tab==='missions') filters=['all','terran','zerg','protoss'].map(id=>`<button data-command-filter="${id}" aria-pressed="${this.filter===id}">${id==='all'?'Tous les fronts':faction(id).name}</button>`).join('');
-      if(['inventory','market'].includes(this.tab)) filters=['all','weapon','armor'].map(id=>`<button data-command-filter="${id}" aria-pressed="${this.filter===id}">${{all:'Tout l’équipement',weapon:'Armes',armor:'Armures'}[id]}</button>`).join('');
+      if(['inventory','market'].includes(this.tab)) filters=['all','weapon','armor','module'].map(id=>`<button data-command-filter="${id}" aria-pressed="${this.filter===id}">${{all:'Tout l’équipement',weapon:'Armes',armor:'Armures',module:'Auxiliaires'}[id]}</button>`).join('');
       $('command-toolbar').innerHTML=`<p>${INTRO[this.tab]}</p>${filters?`<div class="command-filters" role="group" aria-label="Filtrer le catalogue">${filters}</div>`:''}`;
       const method={missions:'missionCards',inventory:'inventoryCards',market:'marketCards',base:'baseCards',fleet:'fleetCards'}[this.tab];
       $('command-content').innerHTML=this[method]();
@@ -5647,11 +6435,12 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       const amount=Number(item.quantity??item.owned)||0;
       const sellable=Number(item.sellable ?? Math.max(0,amount-(item.equipped?1:0)))||0;
       const metadata=item.equipped?'ÉQUIPÉ':amount>0?`${amount} EN INVENTAIRE`:`PALIER ${item.tier}`;
-      return `<article class="command-card gear-card ${item.equipped?'selected':''}" data-faction="${item.faction || 'neutral'}" tabindex="-1"><div class="command-card-kicker"><span>${item.kind==='weapon'?'Arme':'Armure'} · ${faction(item.faction).name}</span><b>${metadata}</b></div>${schematic(item.kind,item.faction)}<h3>${escape(item.name)}</h3><p>${escape(item.description)}</p><div class="command-card-stats">${escape(equipmentDetails(item))}</div>${item.unlocked===false?`<p class="command-requirement">${escape(item.requirement)}</p>`:''}${market?`<p class="command-price">${cost(item.cost)}</p><button class="command-action" data-action="buy" data-id="${item.id}" ${item.unlocked===false||!item.affordable?'disabled':''}>${item.unlocked===false?'Atelier requis':!item.affordable?'Ressources insuffisantes':'Acheter'}</button>`:`<div class="command-card-actions"><button class="command-action" data-action="equip" data-id="${item.id}" ${item.equipped?'disabled':''}>${item.equipped?'Équipé':'Équiper'}</button><button class="small-button" data-action="sell" data-id="${item.id}" ${sellable<1?'disabled':''} title="Une pièce équipée ou le dernier exemplaire de départ reste protégé">Vendre 1 · ${num(item.sellValue)} CR</button></div>`}</article>`;
+      return `<article class="command-card gear-card ${item.equipped?'selected':''}" data-faction="${item.faction || 'neutral'}" tabindex="-1"><div class="command-card-kicker"><span>${{weapon:'Arme',armor:'Armure',module:'Auxiliaire'}[item.kind]||'Équipement'} · ${faction(item.faction).name}</span><b>${metadata}</b></div>${schematic(item.kind,item.faction)}<h3>${escape(item.name)}</h3><p>${escape(item.description)}</p><div class="command-card-stats">${escape(equipmentDetails(item))}</div>${item.unlocked===false?`<p class="command-requirement">${escape(item.requirement)}</p>`:''}${market?`<p class="command-price">${cost(item.cost)}</p><button class="command-action" data-action="buy" data-id="${item.id}" ${item.unlocked===false||!item.affordable?'disabled':''}>${item.unlocked===false?'Atelier requis':!item.affordable?'Ressources insuffisantes':'Acheter'}</button>`:`<div class="command-card-actions"><button class="command-action" data-action="${item.kind==='module'&&item.equipped?'unequip-module':'equip'}" data-id="${item.id}" ${item.equipped&&item.kind!=='module'?'disabled':''}>${item.kind==='module'&&item.equipped?'Retirer le module':item.equipped?'Équipé':'Équiper'}</button><button class="small-button" data-action="sell" data-id="${item.id}" ${sellable<1?'disabled':''} title="Une pièce équipée ou le dernier exemplaire de départ reste protégé">Vendre 1 · ${num(item.sellValue)} CR</button></div>`}</article>`;
     }
     inventoryCards() {
       const inventory=this.profile.getInventory().filter(item=>this.filter==='all'||item.kind===this.filter);
-      return `<div class="loadout-notice">${icon('shield')}<p>Ton équipement est conservé après une défaite. Une pièce équipée doit être remplacée avant de pouvoir être vendue.</p></div><div class="command-grid">${inventory.length?inventory.map(item=>this.gearCard(item)).join(''):'<p class="command-empty">Aucune pièce dans cette catégorie. Visite les négociants ou rapporte du butin d’expédition.</p>'}</div>`;
+      const module=this.profile.getLoadout().module;
+      return `<div class="loadout-notice">${icon('shield')}<p>Ton équipement est conservé après une défaite. Remplace une arme ou une armure équipée avant de la vendre. Un auxiliaire peut être retiré librement.</p></div><div class="module-slot-summary"><div><span>EMPLACEMENT AUXILIAIRE</span><strong>${escape(module?.name||'Libre — aucun module installé')}</strong></div><button class="small-button" data-action="${module?'unequip-module':'market'}" data-id="${module?.id||''}">${module?'Retirer le module':'Visiter le marché'}</button></div><div class="command-grid">${inventory.length?inventory.map(item=>this.gearCard(item)).join(''):'<p class="command-empty">Aucune pièce dans cette catégorie. Visite les négociants ou rapporte du butin d’expédition.</p>'}</div>`;
     }
     marketCards() {
       const state=this.profile.getState();
@@ -5670,7 +6459,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       return `<div class="command-grid base-grid">${this.profile.getBaseCatalog().map(building=>`<article class="command-card base-card" tabindex="-1"><div class="command-card-kicker"><span>INSTALLATION</span><b>NIVEAU ${building.level} / ${building.maxLevel}</b></div><div class="base-building-icon">${icon(names[building.id]||'star')}</div><h3>${escape(building.name)}</h3><p>${escape(building.description)}</p><div class="base-progress">${Array.from({length:building.maxLevel},(_,i)=>`<i class="${i<building.level?'on':''}"></i>`).join('')}</div><div class="command-card-stats">${escape(building.effect||'Bonus permanent de la base.')}</div><p class="command-price">${building.owned?'Installation au maximum':cost(building.cost)}</p><button class="command-action" data-action="upgrade-base" data-id="${building.id}" ${building.owned||!building.affordable?'disabled':''}>${building.owned?'Niveau maximum':!building.affordable?'Ressources insuffisantes':building.level===0?'Construire':'Améliorer'}</button></article>`).join('')}</div>`;
     }
     fleetCards() {
-      return `<div class="command-grid fleet-grid">${this.profile.getShipCatalog().map(ship=>`<article class="command-card fleet-card ${ship.equipped?'selected':''}" data-faction="${ship.faction||'neutral'}" tabindex="-1"><div class="command-card-kicker"><span>${faction(ship.faction).name}</span><b>${ship.equipped?'DANS LE HANGAR':ship.owned?'DISPONIBLE':'CHÂSSIS À ACQUÉRIR'}</b></div>${schematic('ship',ship.faction)}<h3>${escape(ship.name)}</h3><p>${escape(ship.description)}</p><div class="command-card-stats">Puissance ×${decimal(ship.stats.damageFactor||1)} · vitesse ×${decimal(ship.stats.speedFactor||1)}<br>+${ship.stats.healthBonus||0} coque · +${ship.stats.shieldBonus||0} bouclier</div>${!ship.unlocked?`<p class="command-requirement">${escape(ship.requirement)}</p>`:''}<p class="command-price">${ship.owned?'Châssis acquis':cost(ship.cost)}</p><button class="command-action" data-action="${ship.owned?'equip-ship':'buy-ship'}" data-id="${ship.id}" ${ship.equipped||!ship.owned&&(!ship.unlocked||!ship.affordable)?'disabled':''}>${ship.equipped?'Vaisseau actif':ship.owned?'Entreposer ce vaisseau':!ship.unlocked?'Améliorer les docks':!ship.affordable?'Ressources insuffisantes':'Acquérir le vaisseau'}</button></article>`).join('')}</div>`;
+      return `<div class="command-grid fleet-grid">${this.profile.getShipCatalog().map(ship=>`<article class="command-card fleet-card ${ship.equipped?'selected':''}" data-faction="${ship.faction||'neutral'}" tabindex="-1"><div class="command-card-kicker"><span>${faction(ship.faction).name}</span><b>${ship.equipped?'ACTIF':ship.owned?'ACQUIS':ship.unlocked?'À ACQUÉRIR':'VERROUILLÉ'}</b></div>${schematic('ship',ship.faction)}<h3>${escape(ship.name)}</h3><p>${escape(ship.description)}</p><div class="command-card-stats">Puissance ×${decimal(ship.stats.damageFactor||1)} · vitesse ×${decimal(ship.stats.speedFactor||1)}<br>+${ship.stats.healthBonus||0} coque · +${ship.stats.shieldBonus||0} bouclier</div>${!ship.unlocked?`<p class="command-requirement">${escape(ship.requirement)}</p>`:''}<p class="command-price">${ship.owned?'Châssis acquis':cost(ship.cost)}</p><button class="command-action" data-action="${ship.owned?'equip-ship':'buy-ship'}" data-id="${ship.id}" ${ship.equipped||!ship.owned&&(!ship.unlocked||!ship.affordable)?'disabled':''}>${ship.equipped?'Vaisseau actif':ship.owned?'Activer ce vaisseau':!ship.unlocked?'Améliorer les docks':!ship.affordable?'Ressources insuffisantes':'Acquérir le vaisseau'}</button></article>`).join('')}</div>`;
     }
     handleAction(event) {
       if(this.game.getState().mode!=='menu') return;
@@ -5683,9 +6472,9 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
       const button=event.target.closest?.('[data-action]');
       if(!button||button.disabled) return;
       const {action,id}=button.dataset;
-      if(action==='inventory') {
-        this.tab='inventory';this.filter='all';this.renderDialog();
-        this.dialog.querySelector('[data-command-tab="inventory"]')?.focus({preventScroll:true});
+      if(action==='inventory'||action==='market') {
+        this.tab=action;this.filter='all';this.renderDialog();
+        this.dialog.querySelector(`[data-command-tab="${this.tab}"]`)?.focus({preventScroll:true});
         return;
       }
       let result;
@@ -5695,7 +6484,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
         else $('command-notice').textContent=result.reason;
         return;
       }
-      const methods={buy:'buyItem',equip:'equipItem',sell:'sellItem','upgrade-base':'upgradeBase','buy-ship':'buyShip','equip-ship':'equipShip',trade:'trade'};
+      const methods={buy:'buyItem',equip:'equipItem',sell:'sellItem','unequip-module':'unequipModule','upgrade-base':'upgradeBase','buy-ship':'buyShip','equip-ship':'equipShip',trade:'trade'};
       const method=methods[action];
       if(!method||typeof this.profile[method]!=='function') return;
       result=this.profile[method](id,action==='trade'?this.quantity:1);
@@ -6120,6 +6909,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
     resumeAfterHelp=game.getState().mode==='playing';
     if(resumeAfterHelp) game.pause();
     $('help-dialog').showModal();
+    command?.render(game.getState(),true);
   }
   function focusable(panel) {return Array.from(panel.querySelectorAll('button:not(:disabled),a[href],input:not([type="hidden"]),[tabindex="0"]')).filter(node=>!node.hidden&&!node.closest('[hidden]'));}
 
@@ -6185,10 +6975,10 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
   $('help-button').addEventListener('click',openHelp);
   $('secret-console-button').addEventListener('click',()=>{
     if(game.getState().mode!=='menu'||$('help-dialog').open) return;
-    resetSecretCode();$('secret-dialog').showModal();
+    resetSecretCode();$('secret-dialog').showModal();command?.render(game.getState(),true);
   });
   $('close-secret-button').addEventListener('click',()=>$('secret-dialog').close());
-  $('secret-dialog').addEventListener('close',()=>{resetSecretCode();if(game.getState().mode==='menu') $('secret-console-button').focus({preventScroll:true});});
+  $('secret-dialog').addEventListener('close',()=>{resetSecretCode();command?.render(game.getState(),true);if(game.getState().mode==='menu') $('secret-console-button').focus({preventScroll:true});});
   document.querySelectorAll('[data-secret-key]').forEach(button=>button.addEventListener('click',()=>feedSecretKey(button.dataset.secretKey)));
   $('close-help-button').addEventListener('click',()=>$('help-dialog').close());
   $('understood-button').addEventListener('click',()=>$('help-dialog').close());
@@ -6200,6 +6990,7 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
   $('help-dialog').addEventListener('close',()=>{
     if(resumeAfterHelp&&game.getState().mode==='paused') game.resume();
     resumeAfterHelp=false;
+    command?.render(game.getState(),true);
   });
   if(!document.fullscreenEnabled) $('fullscreen-button').hidden=true;
   $('fullscreen-button').addEventListener('click',async()=>{
@@ -6245,7 +7036,9 @@ body[data-mode="menu"] .footer-note{font-size:11px;line-height:1.6;letter-spacin
     if($('help-dialog').open||$('secret-dialog').open||$('command-dialog').open) return;
     const mode=game.getState().mode;
     if(event.key==='Escape'&&mode==='shop') {event.preventDefault();closeShop();return;}
+    if(event.key==='Escape'&&mode==='menu'&&command?.selectedTarget) {event.preventDefault();command.clearSceneSelection();$('scene-target-select').focus({preventScroll:true});return;}
     if(event.key==='Enter'&&!event.repeat&&!event.target.closest?.('button,a,input,select,textarea')) {
+      if(mode==='menu'&&command?.selectedTarget) return;
       if(['menu','over','won'].includes(mode)) {event.preventDefault();mode==='menu'?start():replay();}
     }
     if(event.key==='Tab'&&['paused','over','won','shop'].includes(mode)) {
