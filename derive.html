@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#071213">
-  <meta name="description" content="DÉRIVE V6 : combat spatial intégralement en 3D, vol en altitude, 19 boss, base orbitale, flotte et 44 équipements.">
-  <title>DÉRIVE — Vol spatial 3D · V6</title>
+  <meta name="description" content="DÉRIVE V6.1 : caméra derrière le vaisseau, combat spatial intégralement en 3D, vol en altitude, 19 boss, base orbitale, flotte et 44 équipements.">
+  <title>DÉRIVE — Vol spatial 3D · V6.1</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071213'/%3E%3Cpath d='M32 9 39 25 55 32 39 39 32 55 25 39 9 32 25 25Z' fill='%23c9ff83'/%3E%3C/svg%3E">
   <style>
 :root{color-scheme:dark;--ink:#071213;--paper:#f0f3e8;--muted:#a3b6af;--mint:#c9ff83;--aqua:#63dbc3;--line:rgba(208,239,222,.17);--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:"Helvetica Neue",Arial,sans-serif;font-family:var(--sans);font-size:16px;background:var(--ink);color:var(--paper)}
@@ -1243,7 +1243,7 @@ body[data-mode="paused"] .flight-3d-controls{opacity:.45;pointer-events:none}
   <main>
     <section class="hangar-home" id="intro" aria-labelledby="game-title" data-scene-view="base">
       <aside class="hangar-left">
-        <div class="eyebrow">VOL INTÉGRAL 3D · VERSION 06</div>
+        <div class="eyebrow">VOL INTÉGRAL 3D · VERSION 06.1</div>
         <h1 id="game-title">La base.</h1>
         <p class="hangar-home-copy">Ton bastion. Ta flotte. Trois dimensions à conquérir.</p>
         <div class="base-readiness"><span>BASTION ORBITAL</span><strong id="base-level-summary">Base · 0 / 15</strong><div><i id="base-level-fill"></i></div></div>
@@ -1318,7 +1318,7 @@ body[data-mode="paused"] .flight-3d-controls{opacity:.45;pointer-events:none}
     <section class="flight-3d-controls" id="flight-3d-controls" aria-label="Altitude et caméra du vaisseau" hidden>
       <div class="altitude-readout"><span>ALTITUDE</span><strong id="flight-altitude-value">80</strong><div class="altitude-meter" id="flight-altitude-meter" role="meter" aria-label="Altitude du vaisseau" aria-valuemin="18" aria-valuemax="170" aria-valuenow="80"><i id="flight-altitude-fill"></i></div></div>
       <div class="altitude-buttons" role="group" aria-label="Maintenir pour changer d’altitude"><button id="altitude-up-button" aria-label="Monter. Maintenir Maj ou ce bouton." title="Monter · maintenir Maj"><span aria-hidden="true">↑</span><span>Monter</span><kbd>MAJ</kbd></button><button id="altitude-down-button" aria-label="Descendre. Maintenir C ou ce bouton." title="Descendre · maintenir C"><span aria-hidden="true">↓</span><span>Descendre</span><kbd>C</kbd></button></div>
-      <button class="flight-camera-button" id="flight-camera-button" aria-label="Changer de caméra, touche V" title="Changer de caméra · V"><svg aria-hidden="true"><use href="#i-target"/></svg><span id="flight-camera-label">Vue tactique</span><kbd>V</kbd></button>
+      <button class="flight-camera-button" id="flight-camera-button" aria-label="Vue arrière. Changer de caméra, touche V" title="Changer de caméra · V"><svg aria-hidden="true"><use href="#i-target"/></svg><span id="flight-camera-label">Vue arrière</span><kbd>V</kbd></button>
     </section>
 
     <div class="combat-bottom" id="flight-bottom" hidden>
@@ -1415,7 +1415,7 @@ body[data-mode="paused"] .flight-3d-controls{opacity:.45;pointer-events:none}
     <button class="icon-button dialog-close" id="close-help-button" aria-label="Fermer l’aide"><svg><use href="#i-close"/></svg></button>
     <div class="eyebrow">LE BRIEFING · SECTEUR KOPRULU</div><h2 id="help-title">Prêt pour la suite ?</h2><p class="help-lead">Pilote dans un espace en trois dimensions, traverse la vague d’ennemis puis affronte le boss. Ton altitude change les trajectoires et les collisions. Le butin finance ta base et ton équipement. La campagne Frontières reste disponible dans la carte des expéditions.</p>
     <div class="help-row"><span class="help-symbol">✣</span><div><h3>Garde le contrôle</h3><p>Flèches, <strong>ZQSD</strong> ou <strong>WASD</strong> pour te déplacer. Sur mobile, glisse le doigt sur le champ d’étoiles.</p></div></div>
-    <div class="help-row"><svg><use href="#i-cadence"/></svg><div><h3>Prends de la hauteur</h3><p>Maintiens <strong>Maj</strong> pour monter et <strong>C</strong> pour descendre. Les tirs et les dangers occupent une hauteur réelle. <strong>V</strong> alterne entre la vue tactique et la vue poursuite. Sur écran tactile, maintiens les boutons Monter et Descendre ; glisse sur le champ de bataille pour piloter.</p></div></div>
+    <div class="help-row"><svg><use href="#i-cadence"/></svg><div><h3>Prends de la hauteur</h3><p>Maintiens <strong>Maj</strong> pour monter et <strong>C</strong> pour descendre. Les tirs et les dangers occupent une hauteur réelle. La caméra suit ton vaisseau de derrière. <strong>V</strong> alterne entre la vue arrière et la vue tactique. Sur écran tactile, maintiens les boutons Monter et Descendre ; glisse sur le champ de bataille pour piloter.</p></div></div>
     <div class="help-row"><svg><use href="#i-bolt"/></svg><div><h3>Choisis le bon instant</h3><p><strong>Espace</strong> : esquive invincible. Au hangar, débloque <strong>E · Nova</strong> pour nettoyer l’écran, <strong>R · Égide</strong> pour te protéger et <strong>F · Surcharge</strong> pour doubler la cadence.</p></div></div>
     <div class="help-row"><svg><use href="#i-target"/></svg><div><h3>Apprends à lire le danger</h3><p>Éclaireurs, artilleurs, intercepteurs et bastions ont leurs propres attaques. Évite les projectiles corail et les zones annoncées. Les boss changent de phase en perdant de la vie.</p></div></div>
     <div class="help-row"><svg><use href="#i-shop"/></svg><div><h3>Prépare ton vaisseau</h3><p>Équipe une arme, une armure et un auxiliaire dans l’Inventaire : missiles guidés, explosions, drones de combat ou de réparation. Les négociants vendent 44 pièces et échangent les ressources. Les pièces installées apparaissent dans le hangar 3D et en combat.</p></div></div>
@@ -3431,7 +3431,7 @@ body[data-mode="paused"] .flight-3d-controls{opacity:.45;pointer-events:none}
   class DeriveCombat3D {
     constructor(canvas,options={}){
       if(!canvas?.getContext)throw new TypeError('DeriveCombat3D requires a canvas');
-      this.canvas=canvas;this.options=options;this.destroyed=false;this.contextLost=false;this.cameraMode='tactical';this.width=1;this.height=1;this.cache=new Map();this.frame=0;this.lastGame=null;this.lastInstances=[];this.diagnostics={renderer:'',camera:'tactical',triangles:0,instances:0,meshes:0,frame:0,contextLost:false,models:{bosses:19,enemies:13}};
+      this.canvas=canvas;this.options=options;this.destroyed=false;this.contextLost=false;this.cameraMode='chase';this.width=1;this.height=1;this.cache=new Map();this.frame=0;this.lastGame=null;this.lastInstances=[];this.diagnostics={renderer:'',camera:'chase',triangles:0,instances:0,meshes:0,frame:0,contextLost:false,models:{bosses:19,enemies:13}};
       this.reducedMotion=Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);this._makeBackend();
       this._lost=event=>{event.preventDefault();this.contextLost=true;};
       this._restored=()=>{try{this.backend.destroy();this.backend=new GPUScene(this.canvas,this.canvas.getContext('webgl')||this.canvas.getContext('experimental-webgl'));this.contextLost=false;if(this.lastGame)this.draw(this.lastGame);}catch(_){this.contextLost=true;}};
@@ -3457,12 +3457,18 @@ body[data-mode="paused"] .flight-3d-controls{opacity:.45;pointer-events:none}
     _point(entity,game,overrideZ){const s=this._scale(game);return[(finite(entity?.x)-finite(game?.width,this.width)/2)*s,(overrideZ===undefined?zOf(entity):overrideZ)*s,(finite(entity?.y)-finite(game?.height,this.height)/2)*s];}
     _camera(game){
       const width=finite(game?.width,this.width),height=finite(game?.height,this.height),s=this._scale(game),aspect=this.width/this.height,depth=height*s;
-      // Both views frame the playable volume; Chase lowers the angle and follows
-      // the pilot gently without losing threats beyond the cockpit.
       const chase=this.cameraMode==='chase',player=game?.player||{x:width/2,y:height*.7,z:DEFAULT_Z};
-      const follow=chase?clamp((finite(player.x,width/2)-width/2)*s*.13,-3.2,3.2):0;
-      const target=[follow,DEFAULT_Z*s*.75,chase?depth*.02:0],pitch=chase?.60:(this.height<500&&this.width>this.height?1.32:1.04),fov=(chase?55:48)*Math.PI/180;
-      const key=[this.width,this.height,width,height,this.cameraMode,follow.toFixed(3)].join(':');if(key===this._cameraKey)return this._cachedCamera;
+      const position=this._point(player,game),key=[this.width,this.height,width,height,this.cameraMode,...(chase?position:[])].join(':');if(key===this._cameraKey)return this._cachedCamera;
+      if(chase){
+        // The nose points toward negative world Z: keep the camera directly
+        // behind the ship and follow its lateral, forward and altitude motion.
+        // A little extra distance in portrait preserves the ship's wingspan.
+        const behind=12/Math.min(1,aspect),eye=add(position,[0,behind*.4,behind]),target=add(position,[0,0,-behind*1.8]),fov=65*Math.PI/180;
+        const matrix=matrixMultiply(perspective(fov,aspect,.12,1200,0,0),lookAt(eye,target));
+        const camera={eye,target,aspect,fov,matrix,shiftX:0,shiftY:0};this._cameraKey=key;this._cachedCamera=camera;return camera;
+      }
+      // The alternate tactical view still frames the entire playable volume.
+      const target=[0,DEFAULT_Z*s*.75,0],pitch=this.height<500&&this.width>this.height?1.32:1.04,fov=48*Math.PI/180;
       const marginY=this.height<500&&this.width>this.height?.65:.77,marginX=.92;let distance=Math.max(42,depth*.85,48/aspect*.83),camera;
       for(let pass=0;pass<15;pass++){
         const eye=add(target,[0,Math.sin(pitch)*distance,Math.cos(pitch)*distance]),projection=perspective(fov,aspect,.12,1200,0,0),matrix=matrixMultiply(projection,lookAt(eye,target));camera={eye,target,aspect,fov,matrix,shiftX:0,shiftY:0};
@@ -3728,7 +3734,7 @@ body[data-mode="paused"] .flight-3d-controls{opacity:.45;pointer-events:none}
       this.space3D = Boolean(this.scene3d);
       if (this.scene3d?.canvas) canvas = this.canvas = this.scene3d.canvas;
       this.ctx = this.scene3d ? null : canvas.getContext('2d', { alpha: false });
-      this.cameraMode = 'tactical';
+      this.cameraMode = 'chase';
       this.altitudeInput = 0;
       this._fireSource = null;
       this._lockedShotZ = null;
@@ -7280,8 +7286,8 @@ body[data-mode="paused"] .flight-3d-controls{opacity:.45;pointer-events:none}
       $('flight-altitude-meter').setAttribute('aria-valuemin',String(minimum));
       $('flight-altitude-meter').setAttribute('aria-valuemax',String(maximum));
       $('flight-altitude-meter').setAttribute('aria-valuenow',String(altitude));
-      $('flight-camera-label').textContent=flight.camera==='chase'?'Vue poursuite':'Vue tactique';
-      $('flight-camera-button').setAttribute('aria-label',`${flight.camera==='chase'?'Vue poursuite':'Vue tactique'}. Changer de caméra, touche V.`);
+      $('flight-camera-label').textContent=flight.camera==='chase'?'Vue arrière':'Vue tactique';
+      $('flight-camera-button').setAttribute('aria-label',`${flight.camera==='chase'?'Vue arrière':'Vue tactique'}. Changer de caméra, touche V.`);
     }
     document.querySelector('.topbar').inert=state.mode==='shop';
     $('score-value').textContent=number(state.score);
